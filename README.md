@@ -42,7 +42,8 @@ AirAlly is a lightweight, privacy-first web assistant combining live atmospheric
 
 ## Demo & Video Walkthrough
 
-🎬 **Animated Video Walkthrough**:
+🎥 **Direct MP4 Download / View**: [`docs/airally_demo_walkthrough.mp4`](docs/airally_demo_walkthrough.mp4) (H.264 HD 720p, 514 KB)  
+🎬 **Animated Video Walkthrough (Inline)**:
 ![AirAlly Demo Walkthrough](docs/airally_demo_walkthrough.webp)
 
 📺 **Video Link**: [Watch the demo](VIDEO_LINK_HERE)  
