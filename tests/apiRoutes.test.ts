@@ -6,7 +6,7 @@ import { POST as chatHandler } from "@/app/api/chat/route";
 import { NextRequest } from "next/server";
 import { publicApiRateLimiter, aiRateLimiter } from "@/lib/security/rateLimiter";
 
-function createNextRequest(url: string, init?: RequestInit): NextRequest {
+function createNextRequest(url: string, init?: { method?: string; headers?: Record<string, string>; body?: string }): NextRequest {
   return new NextRequest(new URL(url, "http://localhost:3000"), init);
 }
 
