@@ -42,7 +42,10 @@ AirAlly is a lightweight, privacy-first web assistant combining live atmospheric
 
 ## Demo & Video Walkthrough
 
-📺 **Video Walkthrough**: [Watch the demo](VIDEO_LINK_HERE)  
+🎬 **Animated Video Walkthrough**:
+![AirAlly Demo Walkthrough](docs/airally_demo_walkthrough.webp)
+
+📺 **Video Link**: [Watch the demo](VIDEO_LINK_HERE)  
 📝 **Timed Walkthrough Script**: [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md) (85-second, word-for-word voiceover table)  
 🎯 **Try Demo Mode**: Run `npm run dev` and navigate to `http://localhost:3000/?demo=1`
 
