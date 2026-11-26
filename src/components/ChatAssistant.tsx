@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { ChatMessage, CurrentEnvironmentData } from "@/types";
 import { Language, translations } from "@/lib/i18n/translations";
 
@@ -19,6 +19,22 @@ export const ChatAssistant: React.FC<ChatAssistantProps> = ({ env, currentLang }
   ]);
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+
+  useEffect(() => {
+    setMessages((prev) => {
+      if (prev.length <= 1) {
+        return [
+          {
+            id: "welcome",
+            role: "assistant",
+            content: `Hello! I'm grounded in ${env.city}'s live AQI (${env.pollutants.us_aqi}). Ask me any quick questions about your day, errands, commute, or child's activities.`,
+            timestamp: Date.now(),
+          },
+        ];
+      }
+      return prev;
+    });
+  }, [env.city, env.pollutants.us_aqi]);
 
   const handleSend = async (e: React.FormEvent) => {
     e.preventDefault();

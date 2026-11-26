@@ -40,6 +40,26 @@ AirAlly is a lightweight, privacy-first web assistant combining live atmospheric
 
 ---
 
+## Demo & Video Walkthrough
+
+📺 **Video Walkthrough**: [Watch the demo](VIDEO_LINK_HERE)  
+📝 **Timed Walkthrough Script**: [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md) (85-second, word-for-word voiceover table)  
+🎯 **Try Demo Mode**: Run `npm run dev` and navigate to `http://localhost:3000/?demo=1`
+
+### Application Screenshots
+
+| Live AQI Dashboard & 24h Inversion Forecast | Personal Exposure Score Meter (Before vs After) |
+| :---: | :---: |
+| ![Live AQI Dashboard](docs/screenshots/dashboard.jpg) | ![Personal Exposure Score](docs/screenshots/exposure_score.jpg) |
+| *Real-time AQI 320, PM2.5 levels, thermal inversion warnings, and optimal outdoor windows.* | *Interactive risk simulator showing -59% inhalation reduction with committed measures.* |
+
+| AI-Synthesized Clean Air Plan | Evidence-Based Impact Explainer & Mythbusters |
+| :---: | :---: |
+| ![Clean Air Plan](docs/screenshots/plan.jpg) | ![Impact Explainer & Mythbusters](docs/screenshots/impact_explainer.jpg) |
+| *Chronological routine tailored to morning/evening inversions and household members.* | *Quantified emissions cuts, empirical citations, and scientific plant reality check.* |
+
+---
+
 ## 3. Architecture & Approach
 
 AirAlly employs a **hybrid safety-first architecture** where deterministic code guarantees scientific accuracy and safety boundaries, while generative AI provides warm, personalized synthesis.

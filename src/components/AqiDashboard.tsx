@@ -33,7 +33,7 @@ export const AqiDashboard: React.FC<AqiDashboardProps> = ({ data, currentLang })
               </span>
             )}
           </div>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5" suppressHydrationWarning>
             Updated: {new Date(data.timestamp).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
           </p>
         </div>
