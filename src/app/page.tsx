@@ -29,6 +29,71 @@ const STORAGE_KEYS = {
   COMMITTED_ACTIONS: "airally_committed_actions",
 };
 
+const SAMPLE_DEMO_ENV: CurrentEnvironmentData = {
+  city: "Delhi",
+  country: "India",
+  latitude: 28.6139,
+  longitude: 77.209,
+  timezone: "Asia/Kolkata",
+  timestamp: new Date().toISOString(),
+  pollutants: {
+    us_aqi: 320,
+    pm2_5: 270.5,
+    pm10: 412.0,
+    no2: 74.2,
+    o3: 28.5,
+    dominantPollutant: "pm2_5",
+  },
+  weather: {
+    temperature: 17.5,
+    humidity: 82,
+    windSpeed: 2.8,
+    weatherCode: 71,
+    isStagnant: true,
+  },
+  hourly: Array.from({ length: 24 }).map((_, i) => {
+    const hour = (8 + i) % 24;
+    const isPeak = (hour >= 6 && hour <= 9) || (hour >= 19 && hour <= 23);
+    const aqi = isPeak ? 345 + ((i * 5) % 25) : 260 + ((i * 8) % 40);
+    return {
+      time: new Date(Date.now() + i * 3600000).toISOString(),
+      hour,
+      displayTime: `${hour === 0 ? 12 : hour > 12 ? hour - 12 : hour} ${hour >= 12 ? "PM" : "AM"}`,
+      us_aqi: aqi,
+      pm2_5: Math.round(aqi * 0.85),
+      pm10: Math.round(aqi * 1.3),
+      temperature: 16 + (hour >= 12 && hour <= 16 ? 6 : 0),
+      windSpeed: 2.8,
+      isBestHour: hour >= 13 && hour <= 15,
+      isWorstHour: hour >= 7 && hour <= 8,
+      outdoorSuitability: aqi > 250 ? "avoid" : "caution",
+    };
+  }),
+  bestOutdoorHours: [],
+  worstOutdoorHours: [],
+};
+SAMPLE_DEMO_ENV.bestOutdoorHours = SAMPLE_DEMO_ENV.hourly.filter((h) => h.isBestHour);
+SAMPLE_DEMO_ENV.worstOutdoorHours = SAMPLE_DEMO_ENV.hourly.filter((h) => h.isWorstHour);
+
+const SAMPLE_DEMO_PROFILE: LifestyleProfile = {
+  household: {
+    hasChildren: true,
+    hasElderly: true,
+    hasPregnant: false,
+    hasRespiratory: true,
+    hasPets: false,
+  },
+  commuteMode: "two_wheeler",
+  workStyle: "office",
+  homeType: "apartment",
+  hasWindowsSealed: false,
+  hasAC: true,
+  hasPurifier: false,
+  cookingFuel: "lpg",
+  budget: "medium",
+  exerciseHabits: "outdoor_light",
+};
+
 const DEFAULT_PROFILE: LifestyleProfile = {
   household: {
     hasChildren: true,
@@ -50,6 +115,7 @@ const DEFAULT_PROFILE: LifestyleProfile = {
 
 export default function Home() {
   const [lang, setLang] = useState<Language>("en");
+  const [isDemoMode, setIsDemoMode] = useState(false);
   const [envData, setEnvData] = useState<CurrentEnvironmentData>(FALLBACK_DELHI_DATA);
   const [profile, setProfile] = useState<LifestyleProfile>(DEFAULT_PROFILE);
   const [engineResult, setEngineResult] = useState<DecisionEngineResult>(() =>
@@ -82,8 +148,48 @@ export default function Home() {
   const profileRef = useRef<HTMLDivElement>(null);
   const t = translations[lang];
 
-  // Load saved state from localStorage on client mount
+  const activateDemoMode = () => {
+    setIsDemoMode(true);
+    setEnvData(SAMPLE_DEMO_ENV);
+    setProfile(SAMPLE_DEMO_PROFILE);
+    const engRes = runDecisionEngine({
+      pollutants: SAMPLE_DEMO_ENV.pollutants,
+      weather: SAMPLE_DEMO_ENV.weather,
+      profile: SAMPLE_DEMO_PROFILE,
+    });
+    setEngineResult(engRes);
+    const demoPlan = generateDeterministicPlan(SAMPLE_DEMO_ENV, SAMPLE_DEMO_PROFILE, engRes);
+    demoPlan.isAiGenerated = true;
+    setPlan(demoPlan);
+    setCommittedActions(["action-n95-mask"]);
+    setStatusMessage("Demo mode active: Delhi severe winter smog scenario (AQI 320).");
+  };
+
+  const deactivateDemoMode = () => {
+    setIsDemoMode(false);
+    setEnvData(FALLBACK_DELHI_DATA);
+    setProfile(DEFAULT_PROFILE);
+    const engRes = runDecisionEngine({
+      pollutants: FALLBACK_DELHI_DATA.pollutants,
+      weather: FALLBACK_DELHI_DATA.weather,
+      profile: DEFAULT_PROFILE,
+    });
+    setEngineResult(engRes);
+    setPlan(generateDeterministicPlan(FALLBACK_DELHI_DATA, DEFAULT_PROFILE, engRes));
+    setStatusMessage("Reset to standard live mode.");
+    setTimeout(() => setStatusMessage(null), 3000);
+  };
+
+  // Load saved state from localStorage or activate demo mode on client mount
   useEffect(() => {
+    if (typeof window !== "undefined") {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("demo") === "1") {
+        activateDemoMode();
+        return;
+      }
+    }
+
     try {
       const savedLang = localStorage.getItem(STORAGE_KEYS.LANG) as Language | null;
       if (savedLang && (savedLang === "en" || savedLang === "hi")) {
@@ -266,6 +372,39 @@ export default function Home() {
             className="fixed bottom-4 right-4 z-50 bg-slate-900 text-white text-xs px-4 py-2.5 rounded-xl shadow-lg border border-slate-700 animate-fade-in flex items-center gap-2"
           >
             <span>ℹ️</span> {statusMessage}
+          </div>
+        )}
+
+        {/* Demo Mode Notice Banner */}
+        {isDemoMode ? (
+          <div
+            role="status"
+            className="flex items-center justify-between p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-900 dark:text-amber-200 text-xs"
+          >
+            <div className="flex items-center gap-2">
+              <span className="text-base" aria-hidden="true">🎯</span>
+              <div>
+                <strong>Demo Mode Active:</strong> Pre-filled Delhi winter smog scenario (AQI 320, PM2.5 dominant, 2 adults, 1 child, 1 elderly, metro + two-wheeler commute).
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={deactivateDemoMode}
+              className="px-2.5 py-1 rounded-lg bg-amber-200 dark:bg-amber-900/60 hover:bg-amber-300 font-semibold text-[11px] transition-colors"
+            >
+              Exit Demo
+            </button>
+          </div>
+        ) : (
+          <div className="flex justify-end">
+            <button
+              type="button"
+              onClick={activateDemoMode}
+              className="text-xs text-slate-500 hover:text-teal-600 dark:text-slate-400 dark:hover:text-teal-400 flex items-center gap-1.5 transition-colors"
+            >
+              <span>🎯</span>
+              <span>Launch Demo Walkthrough Scenario (?demo=1)</span>
+            </button>
           </div>
         )}
 
