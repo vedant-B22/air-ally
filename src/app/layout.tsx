@@ -1,11 +1,16 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
   title: "AirAlly — GenAI Urban Air Quality Assistant",
   description:
     "Intelligent, privacy-first assistant helping families navigate severe winter smog with low-emission routines, indoor hacks, and measurable impact tracking.",
-  viewport: "width=device-width, initial-scale=1, maximum-scale=5",
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  maximumScale: 5,
 };
 
 export default function RootLayout({

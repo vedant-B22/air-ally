@@ -143,7 +143,7 @@ describe("Gemini Service", () => {
     expect(plan.routine[0].timeBlock).toBe("morning");
   });
 
-  it("handles chat queries with contextual disclaimer", async () => {
+  it("handles chat queries with contextual disclaimer when offline", async () => {
     delete process.env.GEMINI_API_KEY;
 
     const response = await answerAirQualityQuery("Can I take my toddler to the park?", {
@@ -155,5 +155,19 @@ describe("Gemini Service", () => {
 
     expect(response.disclaimer).toContain("not personal medical advice");
     expect(response.reply).toContain("Delhi");
+  });
+
+  it("handles chat queries with AI model when GEMINI_API_KEY is configured", async () => {
+    process.env.GEMINI_API_KEY = "test_key_abc123";
+
+    const response = await answerAirQualityQuery("Can I open windows right now?", {
+      city: "Delhi",
+      aqi: 280,
+      dominantPollutant: "pm2_5",
+      summary: "High pollution",
+    });
+
+    expect(response.disclaimer).toContain("not personal medical advice");
+    expect(response.reply.length).toBeGreaterThan(0);
   });
 });
