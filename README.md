@@ -1,12 +1,14 @@
 # AirAlly — GenAI-Powered Urban Air Quality Assistant
 
-[![CI](https://github.com/your-org/airally/actions/workflows/ci.yml/badge.svg)](https://github.com/your-org/airally/actions)
+[![CI](https://github.com/vedant-B22/air-ally/actions/workflows/ci.yml/badge.svg)](https://github.com/vedant-B22/air-ally/actions)
 ![Next.js](https://img.shields.io/badge/Next.js-14.2-black?logo=next.js)
 ![TypeScript](https://img.shields.io/badge/TypeScript-Strict-blue?logo=typescript)
 ![TailwindCSS](https://img.shields.io/badge/TailwindCSS-v3-38bdf8?logo=tailwind-css)
-![Coverage](https://img.shields.io/badge/Coverage-95.7%25-brightgreen)
+![Coverage](https://img.shields.io/badge/Coverage-95.91%25-brightgreen)
 ![WCAG](https://img.shields.io/badge/Accessibility-WCAG%202.2%20AA-success)
 ![Gemini](https://img.shields.io/badge/Google%20Gemini-2.0%20Flash-orange?logo=google)
+
+🌐 **Live App**: https://air-ally-rho.vercel.app/
 
 > **Hack2Skill PromptWars Challenge 6 Entry**: Urban Air Quality Assistant for families and communities navigating severe winter smog, crop-burning episodes, and urban air pollution.
 
@@ -46,7 +48,7 @@ AirAlly is a lightweight, privacy-first web assistant combining live atmospheric
 🎬 **Animated Video Walkthrough (Inline)**:
 ![AirAlly Demo Walkthrough](docs/airally_demo_walkthrough.webp)
 
-📺 **Video Link**: [Watch the demo](VIDEO_LINK_HERE)  
+📺 **Video Link**: [Watch the demo (MP4)](docs/airally_demo_walkthrough.mp4)  
 📝 **Timed Walkthrough Script**: [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md) (85-second, word-for-word voiceover table)  
 🎯 **Try Demo Mode**: Run `npm run dev` and navigate to `http://localhost:3000/?demo=1`
 
@@ -193,7 +195,7 @@ AirAlly takes a firm stance on scientific honesty:
 - **Server Caching**: 10-minute in-memory TTL cache for Open-Meteo responses keyed by rounded latitude/longitude (~1km resolution).
 - **Debounced Geocoding**: 280ms debounce with `AbortController` cancellation for in-flight requests.
 - **Lightweight SVG Charts**: Handcrafted pure SVG line and polygon vector charts without bulky charting libraries.
-- **Small Bundle**: Production build First Load JS is just **113 kB**.
+- **Small Bundle**: Production build First Load JS for `/` is **115 kB** (28.3 kB page).
 - **Repository Size**: Entire repository (excluding node_modules and .git) is **<1.5 MB** (well under the 10 MB limit).
 
 ### 4. Accessibility (Target: WCAG 2.2 AA)
@@ -211,8 +213,8 @@ AirAlly takes a firm stance on scientific honesty:
 
 ### 5. Testing & Verification
 - **Test Framework**: Vitest + React Testing Library + `jest-axe` + `@vitest/coverage-v8`.
-- **Test Suite**: **14 test files, 92 passing tests** spanning unit, integration, boundary, translation parity, and a11y audits.
-- **Statement Coverage**: **96.08% on `src/lib`** (100% functions, exceeding all coverage gates).
+- **Test Suite**: **14 test files, 86 passing tests** spanning unit, integration, boundary, translation parity, and a11y audits.
+- **Statement Coverage**: **95.91% on `src/lib`** (100% functions, exceeding all coverage gates).
 - **CI Workflow**: Automated GitHub Actions running `typecheck`, `lint`, and `test` on `main`.
 
 ---

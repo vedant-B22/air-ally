@@ -1,4 +1,4 @@
-Contact: mailto:security@airally.local
+Contact: https://github.com/vedant-B22/air-ally/security/advisories/new
 Expires: 2027-12-31T23:59:59.000Z
 Preferred-Languages: en, hi
 Canonical: https://air-ally-rho.vercel.app/.well-known/security.txt
