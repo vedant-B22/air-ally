@@ -31,11 +31,16 @@ export async function POST(req: NextRequest) {
     aqi,
     pm2_5,
     pm10,
+    no2,
+    o3,
     dominantPollutant,
     temperature,
     windSpeed,
     humidity,
     isStagnant,
+    hourly,
+    bestOutdoorHours,
+    worstOutdoorHours,
   } = parsed.data;
 
   // Run deterministic engine
@@ -43,8 +48,8 @@ export async function POST(req: NextRequest) {
     us_aqi: aqi,
     pm2_5,
     pm10,
-    no2: 40,
-    o3: 20,
+    no2: no2 ?? 40,
+    o3: o3 ?? 20,
     dominantPollutant: dominantPollutant as "pm2_5" | "pm10" | "no2" | "o3",
   };
 
@@ -71,9 +76,9 @@ export async function POST(req: NextRequest) {
     timestamp: new Date().toISOString(),
     pollutants,
     weather,
-    hourly: [],
-    bestOutdoorHours: [],
-    worstOutdoorHours: [],
+    hourly: hourly ?? [],
+    bestOutdoorHours: bestOutdoorHours ?? [],
+    worstOutdoorHours: worstOutdoorHours ?? [],
   };
 
   try {

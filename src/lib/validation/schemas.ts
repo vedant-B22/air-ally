@@ -69,17 +69,36 @@ export const GeocodeQuerySchema = z.object({
     .transform(sanitizeInputText),
 });
 
+export const HourlyForecastItemSchema = z.object({
+  time: z.string().max(40).transform(sanitizeInputText),
+  hour: z.number().int().min(0).max(23),
+  displayTime: z.string().max(30).transform(sanitizeInputText),
+  us_aqi: z.number().min(0).max(1000),
+  pm2_5: z.number().min(0).max(2000),
+  pm10: z.number().min(0).max(3000),
+  temperature: z.number().min(-60).max(65),
+  windSpeed: z.number().min(0).max(250),
+  isBestHour: z.boolean(),
+  isWorstHour: z.boolean(),
+  outdoorSuitability: z.enum(["safe", "caution", "avoid"]),
+});
+
 export const AdviceRequestSchema = z.object({
   profile: LifestyleProfileSchema,
   city: z.string().min(1).max(100).transform(sanitizeInputText),
   aqi: z.number().min(0).max(1000),
   pm2_5: z.number().min(0).max(2000),
   pm10: z.number().min(0).max(3000),
+  no2: z.number().min(0).max(2000).optional(),
+  o3: z.number().min(0).max(2000).optional(),
   dominantPollutant: z.string().default("pm2_5"),
   temperature: z.number().min(-60).max(65),
   windSpeed: z.number().min(0).max(250),
   humidity: z.number().min(0).max(100),
   isStagnant: z.boolean().default(false),
+  hourly: z.array(HourlyForecastItemSchema).max(48).optional(),
+  bestOutdoorHours: z.array(HourlyForecastItemSchema).max(24).optional(),
+  worstOutdoorHours: z.array(HourlyForecastItemSchema).max(24).optional(),
 });
 
 export const GeminiPlanResponseSchema = z.object({

@@ -152,11 +152,16 @@ export default function Home() {
           aqi: envData.pollutants.us_aqi,
           pm2_5: envData.pollutants.pm2_5,
           pm10: envData.pollutants.pm10,
+          no2: envData.pollutants.no2,
+          o3: envData.pollutants.o3,
           dominantPollutant: envData.pollutants.dominantPollutant,
           temperature: envData.weather.temperature,
           windSpeed: envData.weather.windSpeed,
           humidity: envData.weather.humidity,
           isStagnant: envData.weather.isStagnant,
+          hourly: envData.hourly,
+          bestOutdoorHours: envData.bestOutdoorHours,
+          worstOutdoorHours: envData.worstOutdoorHours,
         }),
       });
 
@@ -262,7 +267,11 @@ export default function Home() {
         />
 
         <section aria-label="Air Quality Dashboard">
-          <AqiDashboard data={envData} currentLang={lang} />
+          <AqiDashboard
+            data={envData}
+            currentLang={lang}
+            isSampleData={isDemoMode || envData === FALLBACK_DELHI_DATA}
+          />
         </section>
 
         <ExposureScoreMeter

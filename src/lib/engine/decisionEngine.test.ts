@@ -237,6 +237,29 @@ describe("runDecisionEngine - Rule Branches", () => {
     const workoutAction = result.allActions.find((a) => a.id === "action-indoor-workout-pivot");
     expect(workoutAction).toBeDefined();
   });
+
+  it("generates tailored rules for pregnancy, pets, independent homes, and sealed windows/AC", () => {
+    const input: DecisionEngineInput = {
+      pollutants: defaultPollutants,
+      weather: defaultWeather,
+      profile: {
+        ...defaultProfile,
+        household: {
+          ...defaultProfile.household,
+          hasPregnant: true,
+          hasPets: true,
+        },
+        homeType: "independent",
+        hasWindowsSealed: true,
+        hasAC: true,
+      },
+    };
+    const result = runDecisionEngine(input);
+    expect(result.allActions.some((a) => a.id === "action-pregnancy-protection")).toBe(true);
+    expect(result.allActions.some((a) => a.id === "action-pet-protection")).toBe(true);
+    expect(result.allActions.some((a) => a.id === "action-ground-floor-sealing")).toBe(true);
+    expect(result.allActions.some((a) => a.id === "action-ac-recirculation")).toBe(true);
+  });
 });
 
 describe("calculatePersonalExposureScore", () => {

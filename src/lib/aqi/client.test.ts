@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import {
   determineDominantPollutant,
   getEnvironmentData,
@@ -9,6 +9,12 @@ import { aqiDataCache } from "./cache";
 describe("AQI Client", () => {
   beforeEach(() => {
     aqiDataCache.clear();
+    vi.restoreAllMocks();
+    vi.useRealTimers();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
     vi.restoreAllMocks();
   });
 
@@ -94,6 +100,60 @@ describe("AQI Client", () => {
       expect(data.city).toBe("Delhi");
       expect(data.pollutants.us_aqi).toBe(FALLBACK_DELHI_DATA.pollutants.us_aqi);
       expect(data.hourly.length).toBe(24);
+    });
+
+    it("computes local start hour accurately across IST (+19800s), UTC (0s), and negative (-18000s) timezones", async () => {
+      vi.useFakeTimers();
+      // Fixed UTC time: 2026-11-29T12:30:00Z
+      // IST (+5:30 = +19800s) -> 18:00 local
+      // UTC (0s)              -> 12:00 local
+      // EST (-5:00 = -18000s) -> 07:00 local
+      vi.setSystemTime(new Date("2026-11-29T12:30:00Z"));
+
+      const hours = Array.from({ length: 24 }, (_, h) => `2026-11-29T${String(h).padStart(2, "0")}:00`);
+      const aqis = Array.from({ length: 24 }, (_, h) => 100 + h);
+
+      const mockForOffset = (offsetSeconds: number) => {
+        vi.spyOn(global, "fetch").mockImplementation((url) => {
+          const urlStr = String(url);
+          if (urlStr.includes("air-quality")) {
+            return Promise.resolve({
+              ok: true,
+              status: 200,
+              json: () =>
+                Promise.resolve({
+                  timezone: "auto",
+                  utc_offset_seconds: offsetSeconds,
+                  current: { us_aqi: 150, pm2_5: 80, pm10: 120, nitrogen_dioxide: 30, ozone: 20 },
+                  hourly: { time: hours, us_aqi: aqis, pm2_5: aqis, pm10: aqis },
+                }),
+            } as Response);
+          }
+          return Promise.resolve({
+            ok: true,
+            status: 200,
+            json: () =>
+              Promise.resolve({
+                current: { temperature_2m: 20, relative_humidity_2m: 50, wind_speed_10m: 6, weather_code: 0 },
+                hourly: { temperature_2m: Array(24).fill(20), wind_speed_10m: Array(24).fill(6) },
+              }),
+          } as Response);
+        });
+      };
+
+      mockForOffset(19800);
+      const istData = await getEnvironmentData(28.61, 77.21, "Delhi", "India");
+      expect(istData.hourly[0]?.hour).toBe(18);
+
+      aqiDataCache.clear();
+      mockForOffset(0);
+      const utcData = await getEnvironmentData(51.5, -0.12, "London", "UK");
+      expect(utcData.hourly[0]?.hour).toBe(12);
+
+      aqiDataCache.clear();
+      mockForOffset(-18000);
+      const estData = await getEnvironmentData(40.71, -74.0, "New York", "US");
+      expect(estData.hourly[0]?.hour).toBe(7);
     });
   });
 });

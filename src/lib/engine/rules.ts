@@ -256,5 +256,86 @@ export function evaluateRules(
     isHighPriority: false,
   });
 
+  // RULE 10: Expectant Mothers Protection
+  if (household.hasPregnant && aqi > 100) {
+    actions.push({
+      id: "action-pregnancy-protection",
+      category: "routine",
+      title: "Strict Pregnancy Smog Shielding & Prenatal Check",
+      description:
+        "Fine PM2.5 particles cross the placental barrier. Minimize outdoor exposure when AQI exceeds 100, wear a well-fitted N95 respirator for unavoidable trips, and discuss air-quality precautions with your obstetrician.",
+      timing: "all_day",
+      costTier: "free",
+      impact: {
+        exposureReductionPercent: 65,
+        emissionsAvoidedGramsCo2: 0,
+        confidence: "evidence_based",
+        source: "WHO Air Quality & Maternal-Fetal Health Guidance",
+        mechanism:
+          "Limiting outdoor time and ensuring airtight N95 fit reduces maternal fine-particulate inhalation during critical fetal development.",
+      },
+      isHighPriority: true,
+    });
+  }
+
+  // RULE 11: Pet Outdoor & Coat Protection
+  if (household.hasPets && aqi > 100) {
+    actions.push({
+      id: "action-pet-protection",
+      category: "routine",
+      title: "Shorten pet walks & wipe paws/fur indoors",
+      description:
+        "Pets breathe closer to ground-level dust and ingest settled particulates while grooming. Keep walks brief during midday dispersion windows and wipe paws and coat with a damp cloth upon returning.",
+      timing: "afternoon",
+      costTier: "free",
+      impact: {
+        exposureReductionPercent: 40,
+        emissionsAvoidedGramsCo2: 0,
+        confidence: "estimate",
+        source: "AVMA Environmental & Respiratory Pet Care Guidance",
+        mechanism:
+          "Brief midday walks and damp coat wiping reduce both respiratory inhalation and secondary ingestion of settled heavy-metal dust.",
+      },
+      isHighPriority: false,
+    });
+  }
+
+  // RULE 12: Independent / Ground-Floor Threshold Sealing
+  if (profile.homeType === "independent" && aqi > 100) {
+    actions.push({
+      id: "action-ground-floor-sealing",
+      category: "indoor_hack",
+      title: "Prioritize ground-floor perimeter & door-sweep sealing",
+      description:
+        "Ground-floor and independent homes sit directly in street-level inversion plumes. Install rubber door sweeps on exterior doors and seal window frames to block heavy nighttime smog infiltration.",
+      timing: "evening",
+      costTier: "low",
+      impact: IMPACT_BENCHMARKS.SEALING_CRACKS_DAMP_TOWEL,
+      isHighPriority: true,
+    });
+  }
+
+  // RULE 13: Sealed Windows & AC Recirculation Maintenance
+  if ((profile.hasWindowsSealed || profile.hasAC) && aqi > 100) {
+    actions.push({
+      id: "action-ac-recirculation",
+      category: "indoor_hack",
+      title: "Use AC internal recirculation & clean intake filters",
+      description:
+        "When running air conditioning or keeping windows sealed, switch vents to internal recirculation (closed fresh-air damper) and rinse mesh pre-filters every 2 weeks to prevent re-circulating trapped soot.",
+      timing: "all_day",
+      costTier: "free",
+      impact: {
+        exposureReductionPercent: 30,
+        emissionsAvoidedGramsCo2: 0,
+        confidence: "estimate",
+        source: "ASHRAE Indoor Air Quality & Filtration Guidance",
+        mechanism:
+          "Closing fresh-air intake dampers and keeping internal filters clean prevents pulling outdoor PM2.5 into sealed living spaces.",
+      },
+      isHighPriority: false,
+    });
+  }
+
   return actions;
 }

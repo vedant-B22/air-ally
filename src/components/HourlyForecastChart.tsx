@@ -31,6 +31,7 @@ export const HourlyForecastChart: React.FC<HourlyForecastChartProps> = ({
   const minAqi = Math.max(0, Math.min(...aqiValues) - 20);
 
   const getX = (index: number) => {
+    if (hourly.length <= 1) return chartWidth / 2;
     return paddingX + (index / (hourly.length - 1)) * (chartWidth - 2 * paddingX);
   };
 
@@ -70,7 +71,7 @@ export const HourlyForecastChart: React.FC<HourlyForecastChartProps> = ({
             viewBox={`0 0 ${chartWidth} ${chartHeight}`}
             className="w-full h-32 overflow-visible select-none"
             role="img"
-            aria-label="24-hour Air Quality Index forecast chart showing expected AQI levels throughout the day and night"
+            aria-label={`${hourly.length}-hour Air Quality Index forecast chart showing expected AQI levels throughout the day and night`}
           >
             <defs>
               <linearGradient id="aqiAreaGradient" x1="0" y1="0" x2="0" y2="1">

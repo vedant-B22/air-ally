@@ -119,6 +119,17 @@ describe("Component Interactions", () => {
     expect(screen.getByRole("table")).toBeInTheDocument();
   });
 
+  it("HourlyForecastChart guards against NaN when given a single hourly item", () => {
+    const singleHour = FALLBACK_DELHI_DATA.hourly.slice(0, 1);
+    const { container } = render(
+      <HourlyForecastChart hourly={singleHour} currentLang="en" />
+    );
+
+    expect(screen.getByRole("img", { name: /1-hour Air Quality Index forecast chart/i })).toBeInTheDocument();
+    const polygon = container.querySelector("polygon");
+    expect(polygon?.getAttribute("points")).not.toContain("NaN");
+  });
+
   describe("LocationSearch ARIA combobox keyboard navigation", () => {
     afterEach(() => {
       vi.useRealTimers();

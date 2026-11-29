@@ -142,9 +142,11 @@ export async function getEnvironmentData(
     const hourlyTemps: number[] = weatherJson.hourly?.temperature_2m || [];
     const hourlyWinds: number[] = weatherJson.hourly?.wind_speed_10m || [];
 
-    // Find current hour index
-    const nowIso = new Date().toISOString();
-    let startIndex = hourlyTimes.findIndex((t) => t >= nowIso.slice(0, 13));
+    // Find current hour index using the location's local time via utc_offset_seconds
+    const utcOffsetMs =
+      typeof aqiJson.utc_offset_seconds === "number" ? aqiJson.utc_offset_seconds * 1000 : 0;
+    const localNowPrefix = new Date(Date.now() + utcOffsetMs).toISOString().slice(0, 13);
+    let startIndex = hourlyTimes.findIndex((t) => t >= localNowPrefix);
     if (startIndex === -1) startIndex = 0;
 
     const next24: HourlyForecastItem[] = [];
@@ -152,8 +154,11 @@ export async function getEnvironmentData(
       const idx = startIndex + i;
       const rawTime = hourlyTimes[idx];
       if (!rawTime) continue;
-      const d = new Date(rawTime);
-      const hour = d.getHours();
+      const parsedHour = Number(rawTime.slice(11, 13));
+      const hour =
+        rawTime.length >= 13 && Number.isInteger(parsedHour) && parsedHour >= 0 && parsedHour <= 23
+          ? parsedHour
+          : new Date(rawTime).getHours();
       const aqiVal = hourlyAqis[idx] ?? currentAqi;
 
       next24.push({

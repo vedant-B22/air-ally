@@ -8,9 +8,10 @@ import { Language, translations } from "@/lib/i18n/translations";
 interface AqiDashboardProps {
   data: CurrentEnvironmentData;
   currentLang: Language;
+  isSampleData?: boolean;
 }
 
-export const AqiDashboard: React.FC<AqiDashboardProps> = ({ data, currentLang }) => {
+export const AqiDashboard: React.FC<AqiDashboardProps> = ({ data, currentLang, isSampleData = false }) => {
   const t = translations[currentLang];
   const { pollutants, weather, city, country, bestOutdoorHours, worstOutdoorHours } = data;
   const category = getAqiCategory(pollutants.us_aqi);
@@ -30,6 +31,11 @@ export const AqiDashboard: React.FC<AqiDashboardProps> = ({ data, currentLang })
             {country && (
               <span className="text-xs font-semibold px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400">
                 {country}
+              </span>
+            )}
+            {isSampleData && (
+              <span className="text-[11px] font-semibold px-2 py-0.5 rounded bg-amber-100 dark:bg-amber-950/60 text-amber-900 dark:text-amber-200 border border-amber-300 dark:border-amber-800">
+                Sample / Baseline Data
               </span>
             )}
           </div>
