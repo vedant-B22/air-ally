@@ -15,7 +15,7 @@ export default defineConfig({
       exclude: ["**/*.test.{ts,tsx}", "**/*.spec.{ts,tsx}", "src/types/**"],
       thresholds: {
         statements: 90,
-        branches: 70,
+        branches: 75,
         functions: 90,
         lines: 90,
       },
