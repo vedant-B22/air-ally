@@ -6,6 +6,18 @@ import { aiRateLimiter } from "@/lib/security/rateLimiter";
 import { CurrentEnvironmentData } from "@/types";
 
 export async function POST(req: NextRequest) {
+  // Check payload size
+  const contentLength = parseInt(req.headers.get("content-length") || "0", 10);
+  if (contentLength > 64 * 1024) {
+    return NextResponse.json({ error: "Payload too large. Maximum size is 64KB." }, { status: 413 });
+  }
+
+  // Check content type if present
+  const contentType = req.headers.get("content-type");
+  if (contentType && !contentType.includes("application/json")) {
+    return NextResponse.json({ error: "Content-Type must be application/json" }, { status: 415 });
+  }
+
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "127.0.0.1";
   const rateLimit = aiRateLimiter.isAllowed(ip);
   if (!rateLimit.allowed) {

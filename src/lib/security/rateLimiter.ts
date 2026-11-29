@@ -11,15 +11,27 @@ export class InMemoryRateLimiter {
   private records = new Map<string, RateLimitRecord>();
   private readonly windowMs: number;
   private readonly maxRequests: number;
+  private readonly maxEntries: number;
 
-  constructor(windowMs = 60 * 1000, maxRequests = 30) {
+  constructor(windowMs = 60 * 1000, maxRequests = 30, maxEntries = 5000) {
     this.windowMs = windowMs;
     this.maxRequests = maxRequests;
+    this.maxEntries = maxEntries;
   }
 
   isAllowed(ip: string): { allowed: boolean; remaining: number; retryAfterSeconds?: number } {
     const now = Date.now();
     const windowStart = now - this.windowMs;
+
+    // Prune stale records if capacity exceeded
+    if (this.records.size > this.maxEntries) {
+      this.records.forEach((rec, key) => {
+        const lastTs = rec.timestamps[rec.timestamps.length - 1];
+        if (lastTs === undefined || lastTs < windowStart) {
+          this.records.delete(key);
+        }
+      });
+    }
 
     let record = this.records.get(ip);
     if (!record) {
