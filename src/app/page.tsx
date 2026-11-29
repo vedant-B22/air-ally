@@ -106,6 +106,13 @@ export default function Home() {
     }
   }, [handleActivateDemo]);
 
+  // Synchronize <html lang="..."> attribute with current language for screen readers
+  useEffect(() => {
+    if (typeof document !== "undefined") {
+      document.documentElement.lang = lang;
+    }
+  }, [lang]);
+
   const handleLangChange = (newLang: Language) => {
     setLang(newLang);
     try {

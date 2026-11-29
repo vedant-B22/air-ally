@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useRef } from "react";
 import { GeneratedPlan, CurrentEnvironmentData, LifestyleProfile } from "@/types";
 
 interface PrintableViewProps {
@@ -14,12 +14,31 @@ export const PrintableView: React.FC<PrintableViewProps> = ({
   profile,
   onClose,
 }) => {
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    closeButtonRef.current?.focus();
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        onClose();
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [onClose]);
+
   return (
-    <div className="fixed inset-0 z-50 bg-white p-6 sm:p-10 overflow-auto text-black">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="printable-sheet-title"
+      className="fixed inset-0 z-50 bg-white p-6 sm:p-10 overflow-auto text-black"
+    >
       <div className="max-w-3xl mx-auto flex flex-col gap-6">
         <div className="flex justify-between items-start border-b-2 border-black pb-4 print:border-black">
           <div>
-            <h1 className="text-2xl font-black uppercase tracking-tight">
+            <h1 id="printable-sheet-title" className="text-2xl font-black uppercase tracking-tight">
               AirAlly — Family Clean Air Action Sheet
             </h1>
             <p className="text-sm text-gray-700 mt-1">
@@ -34,6 +53,7 @@ export const PrintableView: React.FC<PrintableViewProps> = ({
               Print Now
             </button>
             <button
+              ref={closeButtonRef}
               onClick={onClose}
               className="px-4 py-2 border border-gray-400 text-xs font-bold rounded"
             >

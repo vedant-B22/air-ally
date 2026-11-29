@@ -9,6 +9,7 @@ import { PlanCard } from "@/components/PlanCard";
 import { TopActionsBanner } from "@/components/TopActionsBanner";
 import { CommunityChecklist } from "@/components/CommunityChecklist";
 import { Navbar } from "@/components/Navbar";
+import { PrintableView } from "@/components/PrintableView";
 import { FALLBACK_DELHI_DATA } from "@/lib/aqi/client";
 import { runDecisionEngine } from "@/lib/engine/decisionEngine";
 import { generateDeterministicPlan } from "@/lib/engine/fallbackPlan";
@@ -113,6 +114,19 @@ describe("Accessibility Audits (WCAG 2.2 AA via jest-axe)", () => {
         currentLang="en"
         onLanguageChange={() => {}}
         onClearData={() => {}}
+      />
+    );
+    const results = await axe(container);
+    expect(results).toHaveNoViolations();
+  });
+
+  it("PrintableView modal passes automated accessibility checks", async () => {
+    const { container } = render(
+      <PrintableView
+        plan={mockPlan}
+        env={FALLBACK_DELHI_DATA}
+        profile={mockProfile}
+        onClose={() => {}}
       />
     );
     const results = await axe(container);
