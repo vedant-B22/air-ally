@@ -135,7 +135,7 @@ export const HourlyForecastChart: React.FC<HourlyForecastChartProps> = ({
                     textAnchor="middle"
                     fontSize="9"
                     fontWeight={item.isBestHour || item.isWorstHour ? "700" : "500"}
-                    fill={category.color}
+                    className="fill-slate-800 dark:fill-slate-100"
                   >
                     {item.us_aqi}
                   </text>
@@ -144,7 +144,7 @@ export const HourlyForecastChart: React.FC<HourlyForecastChartProps> = ({
                     y={chartHeight - 4}
                     textAnchor="middle"
                     fontSize="8.5"
-                    fill="#64748b"
+                    className="fill-slate-600 dark:fill-slate-300"
                   >
                     {item.displayTime}
                   </text>
@@ -160,7 +160,7 @@ export const HourlyForecastChart: React.FC<HourlyForecastChartProps> = ({
                 key={item.time}
                 className="flex flex-col items-center min-w-[36px] text-center"
               >
-                <span className="text-[10px] text-slate-400">{item.displayTime.split(" ")[0]}</span>
+                <span className="text-[10px] text-slate-600 dark:text-slate-300">{item.displayTime.split(" ")[0]}</span>
                 <span
                   className={`mt-0.5 px-1 rounded text-[9px] font-semibold ${
                     item.outdoorSuitability === "safe"

@@ -52,7 +52,7 @@ export const AqiDashboard: React.FC<AqiDashboardProps> = ({ data, currentLang })
           }}
         >
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+            <span className="text-xs font-semibold uppercase tracking-wider text-slate-800">
               {t.currentAqi}
             </span>
             <span className="text-2xl" aria-hidden="true">
@@ -79,7 +79,7 @@ export const AqiDashboard: React.FC<AqiDashboardProps> = ({ data, currentLang })
           </span>
           <div className="mt-2">
             <div className="text-2xl font-bold text-slate-900 dark:text-white">
-              {Math.round(pollutants.pm2_5)} <span className="text-xs font-normal text-slate-500">µg/m³</span>
+              {Math.round(pollutants.pm2_5)} <span className="text-xs font-normal text-slate-600 dark:text-slate-300">µg/m³</span>
             </div>
             <span className="text-[11px] text-slate-500 dark:text-slate-400 block mt-0.5">
               WHO limit: 15 µg/m³
@@ -94,7 +94,7 @@ export const AqiDashboard: React.FC<AqiDashboardProps> = ({ data, currentLang })
           </span>
           <div className="mt-2">
             <div className="text-2xl font-bold text-slate-900 dark:text-white">
-              {Math.round(pollutants.pm10)} <span className="text-xs font-normal text-slate-500">µg/m³</span>
+              {Math.round(pollutants.pm10)} <span className="text-xs font-normal text-slate-600 dark:text-slate-300">µg/m³</span>
             </div>
             <span className="text-[11px] text-slate-500 dark:text-slate-400 block mt-0.5">
               Coarse dust particles
@@ -106,19 +106,19 @@ export const AqiDashboard: React.FC<AqiDashboardProps> = ({ data, currentLang })
       {/* Atmospheric & Weather Indicators */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs text-slate-600 dark:text-slate-300 bg-slate-50/70 dark:bg-slate-800/50 p-3 rounded-xl border border-slate-200/60 dark:border-slate-700/60">
         <div>
-          <span className="text-slate-400 block">{t.temperature}:</span>
+          <span className="text-slate-600 dark:text-slate-300 block">{t.temperature}:</span>
           <span className="font-semibold">{weather.temperature}°C</span>
         </div>
         <div>
-          <span className="text-slate-400 block">{t.humidity}:</span>
+          <span className="text-slate-600 dark:text-slate-300 block">{t.humidity}:</span>
           <span className="font-semibold">{weather.humidity}%</span>
         </div>
         <div>
-          <span className="text-slate-400 block">{t.windSpeed}:</span>
+          <span className="text-slate-600 dark:text-slate-300 block">{t.windSpeed}:</span>
           <span className="font-semibold">{weather.windSpeed} km/h</span>
         </div>
         <div>
-          <span className="text-slate-400 block">{t.dominantPollutant}:</span>
+          <span className="text-slate-600 dark:text-slate-300 block">{t.dominantPollutant}:</span>
           <span className="font-semibold uppercase text-teal-700 dark:text-teal-400">
             {pollutants.dominantPollutant.replace("_", ".")}
           </span>

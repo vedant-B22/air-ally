@@ -27,7 +27,7 @@ export const PlanCard: React.FC<PlanCardProps> = ({ plan, currentLang, onPrint }
             <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-teal-100 dark:bg-teal-950 text-teal-800 dark:text-teal-300 border border-teal-300 dark:border-teal-800">
               {plan.isAiGenerated ? "✨ Gemini 2.0 AI Synthesized" : "⚡ Deterministic Engine Verified"}
             </span>
-            <span className="text-xs text-slate-400">Personalized Family Strategy</span>
+            <span className="text-xs text-slate-600 dark:text-slate-300">Personalized Family Strategy</span>
           </div>
           <h2 id="clean-air-plan-heading" className="text-xl font-bold text-slate-900 dark:text-white mt-1.5">
             Your Comprehensive Clean-Air Action Plan

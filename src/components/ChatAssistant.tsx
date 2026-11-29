@@ -134,7 +134,7 @@ export const ChatAssistant: React.FC<ChatAssistantProps> = ({ env, currentLang }
               }`}
             >
               {msg.content.split("\n\n").map((part, i) => (
-                <p key={i} className={i > 0 ? "mt-1.5 text-[10px] text-slate-400 dark:text-slate-500 italic" : ""}>
+                <p key={i} className={i > 0 ? "mt-1.5 text-[10px] text-slate-600 dark:text-slate-300 italic" : ""}>
                   {part}
                 </p>
               ))}
@@ -142,7 +142,7 @@ export const ChatAssistant: React.FC<ChatAssistantProps> = ({ env, currentLang }
           </div>
         ))}
         {isLoading && (
-          <div className="text-slate-400 text-xs italic flex items-center gap-1.5">
+          <div className="text-slate-600 dark:text-slate-300 text-xs italic flex items-center gap-1.5">
             <span className="animate-spin">⏳</span> Thinking...
           </div>
         )}

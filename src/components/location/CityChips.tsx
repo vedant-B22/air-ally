@@ -22,7 +22,7 @@ interface CityChipsProps {
 export const CityChips: React.FC<CityChipsProps> = ({ currentCity, onSelect }) => {
   return (
     <div className="flex items-center gap-1.5 flex-wrap">
-      <span className="text-xs text-slate-400 font-medium mr-1">Popular:</span>
+      <span className="text-xs text-slate-600 dark:text-slate-300 font-medium mr-1">Popular:</span>
       {POPULAR_CHIPS.map((chip) => (
         <button
           key={chip.name}

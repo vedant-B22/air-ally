@@ -165,7 +165,7 @@ export const LocationSearch: React.FC<LocationSearchProps> = ({
                   className="px-4 py-2.5 hover:bg-teal-50 dark:hover:bg-slate-700 cursor-pointer flex items-center justify-between transition-colors text-slate-800 dark:text-slate-100"
                 >
                   <span className="font-medium">{item.name}</span>
-                  <span className="text-xs text-slate-400">
+                  <span className="text-xs text-slate-600 dark:text-slate-300">
                     {item.admin1 ? `${item.admin1}, ` : ""}
                     {item.country}
                   </span>

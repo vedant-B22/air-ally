@@ -56,7 +56,7 @@ export const ExposureScoreMeter: React.FC<ExposureScoreMeterProps> = ({
             <span className="text-3xl font-black text-rose-600 dark:text-rose-400">
               {baselineScore}
             </span>
-            <span className="text-xs text-slate-400">/ 100</span>
+            <span className="text-xs text-slate-600 dark:text-slate-300">/ 100</span>
           </div>
           <p className="text-[11px] text-slate-500 dark:text-slate-400">
             Unprotected daily particulate exposure level under current ambient smog.
@@ -159,7 +159,7 @@ export const ExposureScoreMeter: React.FC<ExposureScoreMeterProps> = ({
         </div>
       </div>
 
-      <div className="text-[11px] text-slate-400 dark:text-slate-500 italic">
+      <div className="text-[11px] text-slate-600 dark:text-slate-300 italic">
         * Estimates are derived from empirical filtration and transport research (NIOSH, EPA, ICCT). They illustrate comparative behavioral benefits and are not individual medical guarantees.
       </div>
     </section>
