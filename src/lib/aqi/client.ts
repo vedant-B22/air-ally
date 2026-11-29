@@ -21,7 +21,7 @@ export const FALLBACK_DELHI_DATA: CurrentEnvironmentData = {
   latitude: 28.6139,
   longitude: 77.209,
   timezone: "Asia/Kolkata",
-  timestamp: new Date().toISOString(),
+  timestamp: "2026-01-15T08:00:00.000Z",
   pollutants: {
     us_aqi: 285,
     pm2_5: 235.4,
@@ -38,12 +38,12 @@ export const FALLBACK_DELHI_DATA: CurrentEnvironmentData = {
     isStagnant: true,
   },
   hourly: Array.from({ length: 24 }).map((_, i) => {
-    const hour = (new Date().getHours() + i) % 24;
+    const hour = (8 + i) % 24;
     // Smog peaks early morning (5-9 AM) and late evening (7-11 PM)
     const isPeak = (hour >= 6 && hour <= 9) || (hour >= 19 && hour <= 23);
     const aqi = isPeak ? 310 + ((i * 7) % 40) : 220 + ((i * 5) % 50);
     return {
-      time: new Date(Date.now() + i * 3600000).toISOString(),
+      time: `2026-01-15T${String(hour).padStart(2, "0")}:00`,
       hour,
       displayTime: `${hour === 0 ? 12 : hour > 12 ? hour - 12 : hour} ${hour >= 12 ? "PM" : "AM"}`,
       us_aqi: aqi,
