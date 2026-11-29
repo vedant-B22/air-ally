@@ -195,7 +195,7 @@ AirAlly takes a firm stance on scientific honesty:
 - **Server Caching**: 10-minute in-memory TTL cache for Open-Meteo responses keyed by rounded latitude/longitude (~1km resolution).
 - **Debounced Geocoding**: 280ms debounce with `AbortController` cancellation for in-flight requests.
 - **Lightweight SVG Charts**: Handcrafted pure SVG line and polygon vector charts without bulky charting libraries.
-- **Small Bundle**: Production build First Load JS for `/` is **115 kB** (28.3 kB page).
+- **Small Bundle**: Production build First Load JS for `/` is **117 kB** (29.8 kB page).
 - **Repository Size**: Entire repository (excluding node_modules and .git) is **<1.5 MB** (well under the 10 MB limit).
 
 ### 4. Accessibility (Target: WCAG 2.2 AA)
@@ -213,9 +213,9 @@ AirAlly takes a firm stance on scientific honesty:
 
 ### 5. Testing & Verification
 - **Test Framework**: Vitest + React Testing Library + `jest-axe` + `@vitest/coverage-v8`.
-- **Test Suite**: **14 test files, 86 passing tests** spanning unit, integration, boundary, translation parity, and a11y audits.
-- **Statement Coverage**: **95.91% on `src/lib`** (100% functions, exceeding all coverage gates).
-- **CI Workflow**: Automated GitHub Actions running `typecheck`, `lint`, and `test` on `main`.
+- **Test Suite**: **15 test files, 120 passing tests** spanning unit, integration, boundary, translation parity, and a11y audits.
+- **Statement Coverage**: **95.91% across `src/lib` and `src/app/api`** (100% functions, exceeding all coverage gates).
+- **CI Workflow**: Automated GitHub Actions running `typecheck`, `lint`, `test:coverage`, `build`, and `npm audit --omit=dev` on `main`.
 
 ---
 
