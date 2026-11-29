@@ -1,6 +1,6 @@
 import React from "react";
-import { describe, it, expect } from "vitest";
-import { render } from "@testing-library/react";
+import { describe, it, expect, vi, afterEach } from "vitest";
+import { render, screen, fireEvent, act } from "@testing-library/react";
 import { axe } from "jest-axe";
 import { AqiDashboard } from "@/components/AqiDashboard";
 import { ProfileForm } from "@/components/ProfileForm";
@@ -10,7 +10,9 @@ import { TopActionsBanner } from "@/components/TopActionsBanner";
 import { CommunityChecklist } from "@/components/CommunityChecklist";
 import { Navbar } from "@/components/Navbar";
 import { PrintableView } from "@/components/PrintableView";
+import { LocationSearch } from "@/components/LocationSearch";
 import { FALLBACK_DELHI_DATA } from "@/lib/aqi/client";
+import { SAMPLE_DEMO_ENV } from "@/constants/demo";
 import { runDecisionEngine } from "@/lib/engine/decisionEngine";
 import { generateDeterministicPlan } from "@/lib/engine/fallbackPlan";
 import { LifestyleProfile } from "@/types";
@@ -120,6 +122,11 @@ describe("Accessibility Audits (WCAG 2.2 AA via jest-axe)", () => {
     expect(results).toHaveNoViolations();
   });
 
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
+
   it("PrintableView modal passes automated accessibility checks", async () => {
     const { container } = render(
       <PrintableView
@@ -127,6 +134,46 @@ describe("Accessibility Audits (WCAG 2.2 AA via jest-axe)", () => {
         env={FALLBACK_DELHI_DATA}
         onClose={() => {}}
       />
+    );
+    const results = await axe(container);
+    expect(results).toHaveNoViolations();
+  });
+
+  it("LocationSearch combobox open state passes automated accessibility checks", async () => {
+    vi.useFakeTimers();
+    vi.spyOn(global, "fetch").mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({
+        locations: [
+          { id: 1, name: "Delhi", latitude: 28.6139, longitude: 77.209, country: "India", admin1: "Delhi" },
+        ],
+      }),
+    } as Response);
+
+    const { container } = render(
+      <LocationSearch currentCity="Mumbai" onSelectLocation={() => {}} currentLang="en" />
+    );
+
+    const input = screen.getByRole("combobox");
+    fireEvent.change(input, { target: { value: "Del" } });
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(300);
+    });
+    vi.useRealTimers();
+
+    expect(screen.getByRole("listbox")).toBeInTheDocument();
+    const results = await axe(container);
+    expect(results).toHaveNoViolations();
+  });
+
+  it("Demo-mode AqiDashboard passes automated accessibility checks", async () => {
+    const { container } = render(
+      <div>
+        <div role="status">
+          <strong>Demo Mode Active:</strong> Pre-filled Delhi winter smog scenario (AQI 320).
+        </div>
+        <AqiDashboard data={SAMPLE_DEMO_ENV} currentLang="en" />
+      </div>
     );
     const results = await axe(container);
     expect(results).toHaveNoViolations();

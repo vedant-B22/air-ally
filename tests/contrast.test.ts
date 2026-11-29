@@ -30,7 +30,47 @@ describe("WCAG 2.2 AA Color Contrast Verification", () => {
   it("ensures all AQI category textColor against bgColor meets WCAG 2.2 AA (>= 4.5:1)", () => {
     for (const [band, info] of Object.entries(AQI_CATEGORIES)) {
       const ratio = getContrastRatio(info.textColor, info.bgColor);
-      expect(ratio, `Band ${band} contrast ratio (${ratio.toFixed(2)}) should be >= 4.5:1`).toBeGreaterThanOrEqual(4.5);
+      expect(ratio, `Band ${band} textColor contrast (${ratio.toFixed(2)}) should be >= 4.5:1`).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  it("ensures all AQI category primary color against bgColor meets WCAG 2.2 AA (>= 4.5:1)", () => {
+    for (const [band, info] of Object.entries(AQI_CATEGORIES)) {
+      const ratio = getContrastRatio(info.color, info.bgColor);
+      expect(ratio, `Band ${band} color contrast (${ratio.toFixed(2)}) should be >= 4.5:1`).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  it("ensures AqiDashboard card label (#1e293b) on every category bgColor meets >= 4.5:1", () => {
+    for (const [band, info] of Object.entries(AQI_CATEGORIES)) {
+      const ratio = getContrastRatio("#1e293b", info.bgColor);
+      expect(ratio, `Band ${band} slate-800 label contrast (${ratio.toFixed(2)}) should be >= 4.5:1`).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  it("ensures light-mode and dark-mode UI text tokens meet >= 4.5:1 and UI borders >= 3:1", () => {
+    const textPairs: Array<[string, string, string]> = [
+      ["slate-600 on white", "#475569", "#ffffff"],
+      ["slate-600 on slate-50", "#475569", "#f8fafc"],
+      ["slate-800 on slate-50", "#1e293b", "#f8fafc"],
+      ["slate-300 on slate-900", "#cbd5e1", "#0f172a"],
+      ["slate-300 on slate-800", "#cbd5e1", "#1e293b"],
+      ["slate-100 on slate-800", "#f1f5f9", "#1e293b"],
+    ];
+
+    for (const [label, fg, bg] of textPairs) {
+      const ratio = getContrastRatio(fg, bg);
+      expect(ratio, `${label} (${ratio.toFixed(2)}) should be >= 4.5:1`).toBeGreaterThanOrEqual(4.5);
+    }
+
+    const uiPairs: Array<[string, string, string]> = [
+      ["teal-600 button on white", "#0d9488", "#ffffff"],
+      ["teal-500 focus ring on slate-900", "#14b8a6", "#0f172a"],
+    ];
+
+    for (const [label, fg, bg] of uiPairs) {
+      const ratio = getContrastRatio(fg, bg);
+      expect(ratio, `${label} (${ratio.toFixed(2)}) should be >= 3:1`).toBeGreaterThanOrEqual(3);
     }
   });
 

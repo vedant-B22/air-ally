@@ -5,6 +5,7 @@ import { ProfileForm } from "@/components/ProfileForm";
 import { ExposureScoreMeter } from "@/components/ExposureScoreMeter";
 import { LocationSearch } from "@/components/LocationSearch";
 import { HourlyForecastChart } from "@/components/HourlyForecastChart";
+import { ChatAssistant } from "@/components/ChatAssistant";
 import { FALLBACK_DELHI_DATA } from "@/lib/aqi/client";
 import { LifestyleProfile } from "@/types";
 
@@ -208,6 +209,57 @@ describe("Component Interactions", () => {
       expect(input).toHaveAttribute("aria-expanded", "false");
       expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
       expect(onSelect).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("ChatAssistant", () => {
+    afterEach(() => {
+      vi.restoreAllMocks();
+    });
+
+    it("renders welcome message, shows loading state, and displays API reply", async () => {
+      let resolveFetch!: (val: Response) => void;
+      vi.spyOn(global, "fetch").mockImplementation(
+        () => new Promise<Response>((resolve) => { resolveFetch = resolve; })
+      );
+
+      render(<ChatAssistant env={FALLBACK_DELHI_DATA} currentLang="en" />);
+      expect(screen.getByText(/grounded in Delhi's live AQI/i)).toBeInTheDocument();
+
+      const input = screen.getByRole("textbox");
+      const sendBtn = screen.getByRole("button", { name: /ask/i });
+
+      fireEvent.change(input, { target: { value: "Is jogging safe?" } });
+      fireEvent.click(sendBtn);
+
+      expect(screen.getByText(/Thinking/i)).toBeInTheDocument();
+      expect(sendBtn).toBeDisabled();
+
+      await act(async () => {
+        resolveFetch({
+          ok: true,
+          json: async () => ({
+            reply: "Avoid outdoor jogging today.",
+            disclaimer: "Not medical advice.",
+          }),
+        } as Response);
+      });
+
+      expect(screen.getByText(/Avoid outdoor jogging today/i)).toBeInTheDocument();
+      expect(screen.getByText(/Not medical advice/i)).toBeInTheDocument();
+    });
+
+    it("displays deterministic fallback message when API fails", async () => {
+      vi.spyOn(global, "fetch").mockResolvedValueOnce({ ok: false, status: 500 } as Response);
+
+      render(<ChatAssistant env={FALLBACK_DELHI_DATA} currentLang="en" />);
+      const input = screen.getByRole("textbox");
+      fireEvent.change(input, { target: { value: "Can I walk outside?" } });
+      await act(async () => {
+        fireEvent.click(screen.getByRole("button", { name: /ask/i }));
+      });
+
+      expect(screen.getByText(/avoid outdoor workouts during morning\/evening inversion hours/i)).toBeInTheDocument();
     });
   });
 });
