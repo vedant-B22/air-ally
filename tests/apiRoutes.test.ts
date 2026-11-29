@@ -106,6 +106,31 @@ describe("API Routes", () => {
       const res = await adviceHandler(req);
       expect(res.status).toBe(400);
     });
+
+    it("returns 415 when Content-Type is not application/json", async () => {
+      const req = createNextRequest("/api/advice", {
+        method: "POST",
+        headers: { "Content-Type": "text/plain" },
+        body: "plain text",
+      });
+
+      const res = await adviceHandler(req);
+      expect(res.status).toBe(415);
+    });
+
+    it("returns 413 when payload exceeds maximum allowed size", async () => {
+      const req = createNextRequest("/api/advice", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Content-Length": "70000",
+        },
+        body: JSON.stringify(validPayload),
+      });
+
+      const res = await adviceHandler(req);
+      expect(res.status).toBe(413);
+    });
   });
 
   describe("POST /api/chat", () => {
@@ -129,6 +154,31 @@ describe("API Routes", () => {
       const json = await res.json();
       expect(json.reply).toBeDefined();
       expect(json.disclaimer).toBeDefined();
+    });
+
+    it("returns 415 when Content-Type is not application/json", async () => {
+      const req = createNextRequest("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "text/plain" },
+        body: "hello",
+      });
+
+      const res = await chatHandler(req);
+      expect(res.status).toBe(415);
+    });
+
+    it("returns 413 when payload exceeds limit", async () => {
+      const req = createNextRequest("/api/chat", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Content-Length": "40000",
+        },
+        body: JSON.stringify({ message: "test" }),
+      });
+
+      const res = await chatHandler(req);
+      expect(res.status).toBe(413);
     });
   });
 });

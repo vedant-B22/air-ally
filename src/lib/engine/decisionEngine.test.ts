@@ -60,6 +60,22 @@ describe("computeRiskLevel", () => {
     const vulnerableRes = computeRiskLevel(120, 3, "two_wheeler", "outdoor");
     expect(vulnerableRes.riskScore).toBeGreaterThan(baseRes.riskScore);
   });
+
+  it("handles exact boundary thresholds correctly", () => {
+    // AQI <= 50 -> low (with 0 vuln)
+    expect(computeRiskLevel(50, 0, "metro", "office").riskLevel).toBe("low");
+    // AQI = 51 -> moderate
+    expect(computeRiskLevel(51, 0, "metro", "office").riskLevel).toBe("moderate");
+
+    // AQI = 101 -> high
+    expect(computeRiskLevel(101, 0, "metro", "office").riskLevel).toBe("high");
+
+    // AQI = 201 -> very_high
+    expect(computeRiskLevel(201, 0, "metro", "office").riskLevel).toBe("very_high");
+
+    // AQI = 301 -> critical
+    expect(computeRiskLevel(301, 0, "metro", "office").riskLevel).toBe("critical");
+  });
 });
 
 describe("runDecisionEngine - Rule Branches", () => {

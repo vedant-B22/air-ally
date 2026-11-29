@@ -32,4 +32,13 @@ describe("InMemoryRateLimiter", () => {
 
     expect(limiter.isAllowed("2.2.2.2").allowed).toBe(true);
   });
+
+  it("prunes stale entries when maxEntries capacity is reached", () => {
+    const tightLimiter = new InMemoryRateLimiter(10, 10, 2);
+    tightLimiter.isAllowed("1.1.1.1");
+    tightLimiter.isAllowed("2.2.2.2");
+    tightLimiter.isAllowed("3.3.3.3");
+    expect(tightLimiter.isAllowed("3.3.3.3").allowed).toBe(true);
+    tightLimiter.reset();
+  });
 });
