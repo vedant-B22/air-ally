@@ -28,10 +28,10 @@ export const CityChips: React.FC<CityChipsProps> = ({ currentCity, onSelect }) =
           key={chip.name}
           type="button"
           onClick={() => onSelect(chip)}
-          className={`px-2.5 py-1 text-xs rounded-lg border transition-all ${
+          className={`min-h-[44px] min-w-[44px] inline-flex items-center justify-center px-3 py-2 text-xs rounded-lg border transition-all ${
             currentCity.toLowerCase() === chip.name.toLowerCase()
               ? "border-teal-500 bg-teal-50 dark:bg-teal-950/40 text-teal-700 dark:text-teal-300 font-semibold"
-              : "border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/80 text-slate-600 dark:text-slate-400 hover:border-slate-300"
+              : "border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 hover:border-slate-300"
           }`}
         >
           {chip.name}

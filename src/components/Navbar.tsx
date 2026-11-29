@@ -47,7 +47,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             <button
               type="button"
               onClick={() => onLanguageChange("en")}
-              className={`px-2.5 py-1 text-xs font-semibold rounded-md transition-colors ${
+              className={`min-h-[44px] min-w-[44px] inline-flex items-center justify-center px-2.5 py-1 text-xs font-semibold rounded-md transition-colors ${
                 currentLang === "en"
                   ? "bg-white dark:bg-slate-700 text-teal-700 dark:text-teal-300 shadow-xs"
                   : "text-slate-600 dark:text-slate-400 hover:text-slate-900"
@@ -60,7 +60,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             <button
               type="button"
               onClick={() => onLanguageChange("hi")}
-              className={`px-2.5 py-1 text-xs font-semibold rounded-md transition-colors ${
+              className={`min-h-[44px] min-w-[44px] inline-flex items-center justify-center px-2.5 py-1 text-xs font-semibold rounded-md transition-colors ${
                 currentLang === "hi"
                   ? "bg-white dark:bg-slate-700 text-teal-700 dark:text-teal-300 shadow-xs"
                   : "text-slate-600 dark:text-slate-400 hover:text-slate-900"
@@ -77,7 +77,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             type="button"
             onClick={onClearData}
             title={t.clearData}
-            className="text-xs text-slate-500 hover:text-red-600 dark:text-slate-400 dark:hover:text-red-400 px-2 py-1 rounded border border-transparent hover:border-red-200 transition-colors focus:outline-none focus:ring-2 focus:ring-red-400"
+            className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center text-xs text-slate-600 hover:text-red-600 dark:text-slate-300 dark:hover:text-red-400 px-2.5 py-1 rounded border border-transparent hover:border-red-200 transition-colors focus:outline-none focus:ring-2 focus:ring-red-400"
             aria-label={t.clearData}
           >
             <span className="hidden sm:inline">{t.clearData}</span>
