@@ -6,6 +6,9 @@ import { ExposureScoreMeter } from "@/components/ExposureScoreMeter";
 import { LocationSearch } from "@/components/LocationSearch";
 import { HourlyForecastChart } from "@/components/HourlyForecastChart";
 import { ChatAssistant } from "@/components/ChatAssistant";
+import { PrintableView } from "@/components/PrintableView";
+import { generateDeterministicPlan } from "@/lib/engine/fallbackPlan";
+import { runDecisionEngine } from "@/lib/engine/decisionEngine";
 import { FALLBACK_DELHI_DATA } from "@/lib/aqi/client";
 import { LifestyleProfile } from "@/types";
 
@@ -271,6 +274,49 @@ describe("Component Interactions", () => {
       });
 
       expect(screen.getByText(/avoid outdoor workouts during morning\/evening inversion hours/i)).toBeInTheDocument();
+    });
+  });
+
+  describe("PrintableView modal accessibility", () => {
+    it("traps focus with Tab/Shift+Tab, closes on Escape, and restores trigger focus", () => {
+      const trigger = document.createElement("button");
+      trigger.textContent = "Open Print";
+      document.body.appendChild(trigger);
+      trigger.focus();
+
+      const engineRes = runDecisionEngine({
+        pollutants: FALLBACK_DELHI_DATA.pollutants,
+        weather: FALLBACK_DELHI_DATA.weather,
+        profile: mockProfile,
+      });
+      const plan = generateDeterministicPlan(FALLBACK_DELHI_DATA, mockProfile, engineRes);
+      const handleClose = vi.fn();
+
+      const { unmount } = render(
+        <PrintableView plan={plan} env={FALLBACK_DELHI_DATA} onClose={handleClose} />
+      );
+
+      const printBtn = screen.getByRole("button", { name: /Print Now/i });
+      const closeBtn = screen.getByRole("button", { name: /Close/i });
+
+      expect(document.activeElement).toBe(closeBtn);
+
+      // Tab from last button wraps to first button (Print Now)
+      fireEvent.keyDown(window, { key: "Tab" });
+      expect(document.activeElement).toBe(printBtn);
+
+      // Shift+Tab from first button wraps to last button (Close)
+      fireEvent.keyDown(window, { key: "Tab", shiftKey: true });
+      expect(document.activeElement).toBe(closeBtn);
+
+      // Escape triggers onClose
+      fireEvent.keyDown(window, { key: "Escape" });
+      expect(handleClose).toHaveBeenCalledTimes(1);
+
+      // Unmount restores focus to trigger
+      unmount();
+      expect(document.activeElement).toBe(trigger);
+      trigger.remove();
     });
   });
 });

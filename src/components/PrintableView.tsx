@@ -12,22 +12,51 @@ export const PrintableView: React.FC<PrintableViewProps> = ({
   env,
   onClose,
 }) => {
+  const dialogRef = useRef<HTMLDivElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
+    const previousFocus = document.activeElement as HTMLElement | null;
     closeButtonRef.current?.focus();
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
+        e.preventDefault();
         onClose();
+        return;
+      }
+
+      if (e.key === "Tab" && dialogRef.current) {
+        const focusable = Array.from(
+          dialogRef.current.querySelectorAll<HTMLElement>(
+            'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+          )
+        );
+        if (focusable.length === 0) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (!first || !last) return;
+
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
       }
     };
+
     window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      previousFocus?.focus?.();
+    };
   }, [onClose]);
 
   return (
     <div
+      ref={dialogRef}
       role="dialog"
       aria-modal="true"
       aria-labelledby="printable-sheet-title"
@@ -73,7 +102,7 @@ export const PrintableView: React.FC<PrintableViewProps> = ({
           <h2 className="text-sm font-bold uppercase tracking-wider bg-gray-100 p-1.5">
             2. Daily Routine & Inversion Schedule
           </h2>
-          <div className="grid grid-cols-3 gap-3 mt-2">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-2">
             {plan.routine.map((step) => (
               <div key={step.timeBlock} className="border border-gray-300 p-2.5 rounded text-xs">
                 <span className="font-bold uppercase block">{step.timeBlock}</span>
@@ -92,7 +121,7 @@ export const PrintableView: React.FC<PrintableViewProps> = ({
           <h2 className="text-sm font-bold uppercase tracking-wider bg-gray-100 p-1.5">
             3. Indoor Air Hacks & Filtration
           </h2>
-          <div className="grid grid-cols-2 gap-3 mt-2 text-xs">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-2 text-xs">
             {plan.indoorHacks.map((hack, idx) => (
               <div key={idx} className="border border-gray-300 p-2.5 rounded">
                 <span className="font-bold block">{hack.title}</span>

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef, useCallback } from "react";
+import dynamic from "next/dynamic";
 import { DecisionEngineResult, GeneratedPlan, CurrentEnvironmentData, LifestyleProfile } from "@/types";
 import { FALLBACK_DELHI_DATA } from "@/lib/aqi/client";
 import { runDecisionEngine } from "@/lib/engine/decisionEngine";
@@ -15,7 +16,10 @@ import { PlanCard } from "@/components/PlanCard";
 import { ChatAssistant } from "@/components/ChatAssistant";
 import { CommunityChecklist } from "@/components/CommunityChecklist";
 import { PrivacyBanner } from "@/components/PrivacyBanner";
-import { PrintableView } from "@/components/PrintableView";
+const PrintableView = dynamic(
+  () => import("@/components/PrintableView").then((m) => m.PrintableView),
+  { ssr: false }
+);
 import { Language, translations } from "@/lib/i18n/translations";
 import { STORAGE_KEYS } from "@/constants/storage";
 import { SAMPLE_DEMO_ENV, SAMPLE_DEMO_PROFILE, DEFAULT_PROFILE } from "@/constants/demo";
