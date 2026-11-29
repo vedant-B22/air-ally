@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef, useCallback } from "react";
-import { DecisionEngineResult, GeneratedPlan } from "@/types";
+import { DecisionEngineResult, GeneratedPlan, CurrentEnvironmentData, LifestyleProfile } from "@/types";
 import { FALLBACK_DELHI_DATA } from "@/lib/aqi/client";
 import { runDecisionEngine } from "@/lib/engine/decisionEngine";
 import { generateDeterministicPlan } from "@/lib/engine/fallbackPlan";
@@ -24,30 +24,30 @@ import { useAirQuality } from "@/hooks/useAirQuality";
 import { useExposureScore } from "@/hooks/useExposureScore";
 import { logger } from "@/lib/logger";
 
+function computeEngineAndPlan(env: CurrentEnvironmentData, prof: LifestyleProfile) {
+  const engRes = runDecisionEngine({
+    pollutants: env.pollutants,
+    weather: env.weather,
+    profile: prof,
+  });
+  return {
+    engRes,
+    plan: generateDeterministicPlan(env, prof, engRes),
+  };
+}
+
 export default function Home() {
   const [lang, setLang] = useState<Language>("en");
-  const { profile, setProfile, updateProfile, loadDemoProfile, resetProfile, clearSavedProfile } = useProfile();
-  const { envData, isDemoMode, setEnvData, activateDemoMode, deactivateDemoMode, fetchLocationAqi } = useAirQuality();
+  const { profile, updateProfile, loadDemoProfile, resetProfile, clearSavedProfile } = useProfile();
+  const { envData, isDemoMode, activateDemoMode, deactivateDemoMode, fetchLocationAqi } = useAirQuality();
   const { committedActions, setCommittedActions, toggleAction, clearSavedActions, getLiveScore } = useExposureScore();
 
   const [engineResult, setEngineResult] = useState<DecisionEngineResult>(() =>
-    runDecisionEngine({
-      pollutants: FALLBACK_DELHI_DATA.pollutants,
-      weather: FALLBACK_DELHI_DATA.weather,
-      profile: DEFAULT_PROFILE,
-    })
+    computeEngineAndPlan(FALLBACK_DELHI_DATA, DEFAULT_PROFILE).engRes
   );
 
   const [plan, setPlan] = useState<GeneratedPlan>(() =>
-    generateDeterministicPlan(
-      FALLBACK_DELHI_DATA,
-      DEFAULT_PROFILE,
-      runDecisionEngine({
-        pollutants: FALLBACK_DELHI_DATA.pollutants,
-        weather: FALLBACK_DELHI_DATA.weather,
-        profile: DEFAULT_PROFILE,
-      })
-    )
+    computeEngineAndPlan(FALLBACK_DELHI_DATA, DEFAULT_PROFILE).plan
   );
 
   const [isGeneratingPlan, setIsGeneratingPlan] = useState(false);
@@ -57,35 +57,27 @@ export default function Home() {
   const profileRef = useRef<HTMLDivElement>(null);
   const t = translations[lang];
 
+  const syncEngineAndPlan = useCallback((env: CurrentEnvironmentData, prof: LifestyleProfile) => {
+    const { engRes, plan: nextPlan } = computeEngineAndPlan(env, prof);
+    setEngineResult(engRes);
+    setPlan(nextPlan);
+  }, []);
+
   const handleActivateDemo = useCallback(() => {
     activateDemoMode();
     loadDemoProfile();
-    const engRes = runDecisionEngine({
-      pollutants: SAMPLE_DEMO_ENV.pollutants,
-      weather: SAMPLE_DEMO_ENV.weather,
-      profile: SAMPLE_DEMO_PROFILE,
-    });
-    setEngineResult(engRes);
-    const demoPlan = generateDeterministicPlan(SAMPLE_DEMO_ENV, SAMPLE_DEMO_PROFILE, engRes);
-    demoPlan.isAiGenerated = true;
-    setPlan(demoPlan);
+    syncEngineAndPlan(SAMPLE_DEMO_ENV, SAMPLE_DEMO_PROFILE);
     setCommittedActions(["action-n95-mask"]);
     setStatusMessage("Demo mode active: Delhi severe winter smog scenario (AQI 320).");
-  }, [activateDemoMode, loadDemoProfile, setCommittedActions]);
+  }, [activateDemoMode, loadDemoProfile, setCommittedActions, syncEngineAndPlan]);
 
   const handleDeactivateDemo = useCallback(() => {
     deactivateDemoMode();
     resetProfile();
-    const engRes = runDecisionEngine({
-      pollutants: FALLBACK_DELHI_DATA.pollutants,
-      weather: FALLBACK_DELHI_DATA.weather,
-      profile: DEFAULT_PROFILE,
-    });
-    setEngineResult(engRes);
-    setPlan(generateDeterministicPlan(FALLBACK_DELHI_DATA, DEFAULT_PROFILE, engRes));
+    syncEngineAndPlan(FALLBACK_DELHI_DATA, DEFAULT_PROFILE);
     setStatusMessage("Reset to standard live mode.");
     setTimeout(() => setStatusMessage(null), 3000);
-  }, [deactivateDemoMode, resetProfile]);
+  }, [deactivateDemoMode, resetProfile, syncEngineAndPlan]);
 
   // Check URL params for ?demo=1 or load saved language
   useEffect(() => {
@@ -138,13 +130,7 @@ export default function Home() {
     setStatusMessage(`Fetching air quality data for ${loc.name}...`);
     const data = await fetchLocationAqi(loc);
     if (data) {
-      const newEngineResult = runDecisionEngine({
-        pollutants: data.pollutants,
-        weather: data.weather,
-        profile,
-      });
-      setEngineResult(newEngineResult);
-      setPlan(generateDeterministicPlan(data, profile, newEngineResult));
+      syncEngineAndPlan(data, profile);
       setStatusMessage(null);
     } else {
       setStatusMessage("Using offline fallback data for Delhi.");
@@ -319,7 +305,6 @@ export default function Home() {
         <PrintableView
           plan={plan}
           env={envData}
-          profile={profile}
           onClose={() => setShowPrintModal(false)}
         />
       )}

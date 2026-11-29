@@ -9,7 +9,7 @@ export function generateDeterministicPlan(
   profile: LifestyleProfile,
   engineResult: DecisionEngineResult
 ): GeneratedPlan {
-  const { aqi } = { aqi: env.pollutants.us_aqi };
+  const aqi = env.pollutants.us_aqi;
   const { household } = profile;
 
   // Find best and worst hours from environmental forecast

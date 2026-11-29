@@ -1,17 +1,15 @@
 import React, { useEffect, useRef } from "react";
-import { GeneratedPlan, CurrentEnvironmentData, LifestyleProfile } from "@/types";
+import { GeneratedPlan, CurrentEnvironmentData } from "@/types";
 
 interface PrintableViewProps {
   plan: GeneratedPlan;
   env: CurrentEnvironmentData;
-  profile: LifestyleProfile;
   onClose: () => void;
 }
 
 export const PrintableView: React.FC<PrintableViewProps> = ({
   plan,
   env,
-  profile,
   onClose,
 }) => {
   const closeButtonRef = useRef<HTMLButtonElement>(null);

@@ -236,7 +236,7 @@ export function evaluateRules(
           confidence: "evidence_based",
           source: "American Heart Association (AHA) Scientific Statement on Air Pollution & Cardiovascular Disease",
           mechanism:
-            "Restresting indoors or doing light bodyweight exercise avoids the 10-fold surge in particulate inhalation caused by heavy aerobic respiration.",
+            "Resting indoors or doing light bodyweight exercise avoids the 10-fold surge in particulate inhalation caused by heavy aerobic respiration.",
         },
         isHighPriority: true,
       });

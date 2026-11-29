@@ -7,6 +7,7 @@ import {
 } from "@/types";
 import { GeminiPlanResponseSchema, sanitizeInputText } from "@/lib/validation/schemas";
 import { generateDeterministicPlan } from "@/lib/engine/fallbackPlan";
+import { logger } from "@/lib/logger";
 
 const GEMINI_TIMEOUT_MS = 9000;
 
@@ -123,7 +124,7 @@ Generate the complete JSON clean air plan for this family.`;
       isAiGenerated: true,
     };
   } catch (error) {
-    console.warn("Gemini generation failed or timed out, using deterministic fallback:", error);
+    logger.warn("Gemini generation failed or timed out, using deterministic fallback", error);
     return generateDeterministicPlan(env, profile, engineResult);
   }
 }
@@ -186,7 +187,7 @@ User Question: "${sanitizedQuestion}"`;
       disclaimer,
     };
   } catch (err) {
-    console.warn("Chat generation failed:", err);
+    logger.warn("Chat generation failed", err);
     return {
       reply: `Currently in ${context.city}, AQI is ${context.aqi}. Please limit strenuous outdoor activities during peak morning and late evening hours, and use a certified N95 respirator if commuting.`,
       disclaimer,

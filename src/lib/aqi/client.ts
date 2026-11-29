@@ -6,17 +6,10 @@ import {
   DominantPollutant,
 } from "@/types";
 import { aqiDataCache, getCoordCacheKey } from "./cache";
+import { logger } from "@/lib/logger";
 
 const CACHE_TTL_MS = 10 * 60 * 1000; // 10 minutes
 const FETCH_TIMEOUT_MS = 6000;
-
-export const DEFAULT_DEMO_CITY = {
-  name: "Delhi",
-  country: "India",
-  latitude: 28.6139,
-  longitude: 77.209,
-  timezone: "Asia/Kolkata",
-};
 
 /**
  * Fallback baseline data for Delhi in winter smog conditions.
@@ -227,7 +220,7 @@ export async function getEnvironmentData(
     return result;
   } catch (err) {
     clearTimeout(timeoutId);
-    console.warn("Failed to fetch live Open-Meteo data, using fallback baseline:", err);
+    logger.warn("Failed to fetch live Open-Meteo data, using fallback baseline", err);
 
     // Provide fallback with requested coordinates & city name
     return {

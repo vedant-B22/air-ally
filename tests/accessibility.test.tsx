@@ -125,7 +125,6 @@ describe("Accessibility Audits (WCAG 2.2 AA via jest-axe)", () => {
       <PrintableView
         plan={mockPlan}
         env={FALLBACK_DELHI_DATA}
-        profile={mockProfile}
         onClose={() => {}}
       />
     );
