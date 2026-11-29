@@ -158,6 +158,7 @@ export async function getEnvironmentData(
     for (let i = 0; i < 24 && startIndex + i < hourlyTimes.length; i++) {
       const idx = startIndex + i;
       const rawTime = hourlyTimes[idx];
+      if (!rawTime) continue;
       const d = new Date(rawTime);
       const hour = d.getHours();
       const aqiVal = hourlyAqis[idx] ?? currentAqi;
@@ -180,13 +181,15 @@ export async function getEnvironmentData(
     // Flag best (lowest AQI) and worst (highest AQI) hours
     if (next24.length > 0) {
       const sortedByAqi = [...next24].sort((a, b) => a.us_aqi - b.us_aqi);
-      const minAqi = sortedByAqi[0].us_aqi;
-      const maxAqi = sortedByAqi[sortedByAqi.length - 1].us_aqi;
+      const minAqi = sortedByAqi[0]?.us_aqi;
+      const maxAqi = sortedByAqi[sortedByAqi.length - 1]?.us_aqi;
 
-      next24.forEach((item) => {
-        if (item.us_aqi === minAqi) item.isBestHour = true;
-        if (item.us_aqi === maxAqi) item.isWorstHour = true;
-      });
+      if (minAqi !== undefined && maxAqi !== undefined) {
+        next24.forEach((item) => {
+          if (item.us_aqi === minAqi) item.isBestHour = true;
+          if (item.us_aqi === maxAqi) item.isWorstHour = true;
+        });
+      }
     }
 
     const pollutants: PollutantValues = {

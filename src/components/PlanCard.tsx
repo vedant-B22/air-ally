@@ -2,6 +2,9 @@ import React from "react";
 import { GeneratedPlan } from "@/types";
 import { Language, translations } from "@/lib/i18n/translations";
 import { SCIENTIFIC_MYTH_BUSTERS } from "@/constants/impacts";
+import { RoutineBlock } from "./plan/RoutineBlock";
+import { IndoorHackCard } from "./plan/IndoorHackCard";
+import { SustainableAltCard } from "./plan/SustainableAltCard";
 
 interface PlanCardProps {
   plan: GeneratedPlan;
@@ -56,53 +59,9 @@ export const PlanCard: React.FC<PlanCardProps> = ({ plan, currentLang, onPrint }
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {plan.routine.map((step) => {
-            const timeIcon =
-              step.timeBlock === "morning" ? "🌅" : step.timeBlock === "afternoon" ? "☀️" : "🌙";
-            return (
-              <div
-                key={step.timeBlock}
-                className="rounded-xl p-4 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 flex flex-col justify-between gap-3"
-              >
-                <div>
-                  <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-700 pb-2">
-                    <span className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 flex items-center gap-1">
-                      <span>{timeIcon}</span>
-                      <span>{step.timeBlock}</span>
-                    </span>
-                    {step.avoidWindow && (
-                      <span className="text-[10px] text-red-600 dark:text-red-400 font-semibold">
-                        Avoid: {step.avoidWindow}
-                      </span>
-                    )}
-                    {step.recommendedWindow && (
-                      <span className="text-[10px] text-teal-600 dark:text-teal-400 font-semibold">
-                        Best: {step.recommendedWindow}
-                      </span>
-                    )}
-                  </div>
-
-                  <h4 className="text-xs font-bold text-slate-900 dark:text-white mt-2">
-                    {step.headline}
-                  </h4>
-
-                  <ul className="mt-2 space-y-1.5 text-xs text-slate-600 dark:text-slate-300">
-                    {step.actions.map((act, i) => (
-                      <li key={i} className="flex items-start gap-1.5">
-                        <span className="text-teal-600 dark:text-teal-400 font-bold">•</span>
-                        <span>{act}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                <div className="pt-2 border-t border-slate-200 dark:border-slate-700 text-[11px] text-slate-500 dark:text-slate-400">
-                  <strong className="text-slate-700 dark:text-slate-300">Commute tip:</strong>{" "}
-                  {step.commuteGuidance}
-                </div>
-              </div>
-            );
-          })}
+          {plan.routine.map((step) => (
+            <RoutineBlock key={step.timeBlock} step={step} />
+          ))}
         </div>
       </section>
 
@@ -119,34 +78,7 @@ export const PlanCard: React.FC<PlanCardProps> = ({ plan, currentLang, onPrint }
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {plan.indoorHacks.map((hack, idx) => (
-            <div
-              key={idx}
-              className="rounded-xl p-4 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 flex flex-col justify-between gap-3"
-            >
-              <div>
-                <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded uppercase tracking-wider bg-slate-200 dark:bg-slate-700 text-slate-800 dark:text-slate-200">
-                    Cost: {hack.cost}
-                  </span>
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded uppercase tracking-wider bg-teal-100 text-teal-800 dark:bg-teal-950 dark:text-teal-300">
-                    Impact: {hack.effectiveness}
-                  </span>
-                </div>
-
-                <h4 className="text-xs font-bold text-slate-900 dark:text-white mt-2">
-                  {hack.title}
-                </h4>
-
-                <p className="text-xs text-slate-600 dark:text-slate-300 mt-1">
-                  {hack.description}
-                </p>
-              </div>
-
-              <div className="pt-2 border-t border-slate-200 dark:border-slate-700 text-[11px] bg-teal-50/50 dark:bg-teal-950/20 p-2 rounded-lg text-teal-950 dark:text-teal-200">
-                <span className="font-semibold block mb-0.5">🔬 Why this works:</span>
-                {hack.scientificTruth}
-              </div>
-            </div>
+            <IndoorHackCard key={idx} hack={hack} />
           ))}
         </div>
 
@@ -183,31 +115,7 @@ export const PlanCard: React.FC<PlanCardProps> = ({ plan, currentLang, onPrint }
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {plan.sustainableAlternatives.map((alt, idx) => (
-            <div
-              key={idx}
-              className="rounded-xl p-4 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 flex flex-col justify-between gap-3"
-            >
-              <div>
-                <span className="text-[10px] font-bold text-teal-700 dark:text-teal-400 uppercase tracking-wider block">
-                  {alt.domain.replace("_", " ")}
-                </span>
-                <h4 className="text-xs font-bold text-slate-900 dark:text-white mt-1">
-                  {alt.title}
-                </h4>
-                <p className="text-xs text-slate-600 dark:text-slate-300 mt-1">
-                  {alt.action}
-                </p>
-              </div>
-
-              <div className="pt-2 border-t border-slate-200 dark:border-slate-700 text-[11px] space-y-1">
-                <div className="text-emerald-700 dark:text-emerald-400 font-semibold">
-                  🍃 {alt.co2SavedPerWeek}
-                </div>
-                <div className="text-slate-500 dark:text-slate-400">
-                  🛡️ {alt.exposureBenefit}
-                </div>
-              </div>
-            </div>
+            <SustainableAltCard key={idx} alt={alt} />
           ))}
         </div>
 

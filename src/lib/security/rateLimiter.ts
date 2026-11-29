@@ -31,7 +31,7 @@ export class InMemoryRateLimiter {
     record.timestamps = record.timestamps.filter((ts) => ts > windowStart);
 
     if (record.timestamps.length >= this.maxRequests) {
-      const oldestInWindow = record.timestamps[0];
+      const oldestInWindow = record.timestamps[0] ?? now;
       const retryAfterMs = oldestInWindow + this.windowMs - now;
       return {
         allowed: false,

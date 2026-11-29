@@ -140,7 +140,7 @@ describe("Gemini Service", () => {
     const plan = await generateCleanAirPlan(mockEnvData, mockProfile, engineResult);
     expect(plan.isAiGenerated).toBe(true);
     expect(plan.summary).toContain("Ai generated");
-    expect(plan.routine[0].timeBlock).toBe("morning");
+    expect(plan.routine[0]?.timeBlock).toBe("morning");
   });
 
   it("handles chat queries with contextual disclaimer when offline", async () => {

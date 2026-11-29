@@ -33,8 +33,8 @@ describe("searchLocations", () => {
 
     const locations = await searchLocations("New Delhi");
     expect(locations.length).toBe(1);
-    expect(locations[0].name).toBe("New Delhi");
-    expect(locations[0].latitude).toBe(28.6139);
+    expect(locations[0]?.name).toBe("New Delhi");
+    expect(locations[0]?.latitude).toBe(28.6139);
   });
 
   it("falls back to popular cities on network error", async () => {
