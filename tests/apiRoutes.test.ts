@@ -156,12 +156,33 @@ describe("API Routes", () => {
       expect(json.city).toBe("Kolkata");
     });
 
-    it("returns 400 when out-of-range or non-numeric coordinates are passed", async () => {
+    it("returns 400 when out-of-range, empty, or trailing-garbage coordinates are passed", async () => {
       const outOfRange = await aqiHandler(createNextRequest("/api/aqi?lat=999&lon=77.20"));
       expect(outOfRange.status).toBe(400);
 
       const nonNumeric = await aqiHandler(createNextRequest("/api/aqi?lat=abc&lon=77.20"));
       expect(nonNumeric.status).toBe(400);
+
+      const trailingGarbage = await aqiHandler(createNextRequest("/api/aqi?lat=28.61abc&lon=77.20"));
+      expect(trailingGarbage.status).toBe(400);
+
+      const emptyLat = await aqiHandler(createNextRequest("/api/aqi?lat=&lon=77.20"));
+      expect(emptyLat.status).toBe(400);
+    });
+
+    it("sanitizes city/country and rejects overly long city parameter", async () => {
+      mockOpenMeteoSuccess();
+      const sanitizedRes = await aqiHandler(
+        createNextRequest("/api/aqi?lat=28.61&lon=77.20&city=%3Cscript%3EDelhi%3C/script%3E&country=India")
+      );
+      expect(sanitizedRes.status).toBe(200);
+      const json = await sanitizedRes.json();
+      expect(json.city).toBe("Delhi");
+
+      const tooLongRes = await aqiHandler(
+        createNextRequest(`/api/aqi?lat=28.61&lon=77.20&city=${"a".repeat(85)}`)
+      );
+      expect(tooLongRes.status).toBe(400);
     });
 
     it("returns 429 with Retry-After header and recovers after window", async () => {
