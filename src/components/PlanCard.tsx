@@ -14,6 +14,7 @@ interface PlanCardProps {
 
 export const PlanCard: React.FC<PlanCardProps> = ({ plan, currentLang, onPrint }) => {
   const t = translations[currentLang];
+  const enAttr = currentLang === "hi" ? "en" : undefined;
 
   return (
     <article
@@ -22,7 +23,7 @@ export const PlanCard: React.FC<PlanCardProps> = ({ plan, currentLang, onPrint }
     >
       {/* Header and Summary */}
       <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-5">
-        <div>
+        <div lang={enAttr}>
           <div className="flex items-center gap-2">
             <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-teal-100 dark:bg-teal-950 text-teal-800 dark:text-teal-300 border border-teal-300 dark:border-teal-800">
               {plan.isAiGenerated ? "✨ Gemini 2.0 AI Synthesized" : "⚡ Deterministic Engine Verified"}
@@ -58,7 +59,7 @@ export const PlanCard: React.FC<PlanCardProps> = ({ plan, currentLang, onPrint }
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div lang={enAttr} className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {plan.routine.map((step) => (
             <RoutineBlock key={step.timeBlock} step={step} />
           ))}
@@ -76,7 +77,7 @@ export const PlanCard: React.FC<PlanCardProps> = ({ plan, currentLang, onPrint }
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div lang={enAttr} className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {plan.indoorHacks.map((hack, idx) => (
             <IndoorHackCard key={idx} hack={hack} />
           ))}
@@ -90,12 +91,12 @@ export const PlanCard: React.FC<PlanCardProps> = ({ plan, currentLang, onPrint }
           <span className="text-xl" aria-hidden="true">💡</span>
           <div>
             <strong className="font-bold uppercase tracking-wider block mb-1">
-              {t.scientificMythBuster}: {SCIENTIFIC_MYTH_BUSTERS.INDOOR_PLANTS.myth}
+              {t.scientificMythBuster}: <span lang={enAttr}>{SCIENTIFIC_MYTH_BUSTERS.INDOOR_PLANTS.myth}</span>
             </strong>
-            <p className="leading-relaxed">
+            <p lang={enAttr} className="leading-relaxed">
               {SCIENTIFIC_MYTH_BUSTERS.INDOOR_PLANTS.reality}
             </p>
-            <span className="block mt-1.5 text-[10px] text-amber-800/80 dark:text-amber-300 font-mono">
+            <span lang={enAttr} className="block mt-1.5 text-[10px] text-amber-800/80 dark:text-amber-300 font-mono">
               Citation: {SCIENTIFIC_MYTH_BUSTERS.INDOOR_PLANTS.citation}
             </span>
           </div>
@@ -113,14 +114,14 @@ export const PlanCard: React.FC<PlanCardProps> = ({ plan, currentLang, onPrint }
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div lang={enAttr} className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {plan.sustainableAlternatives.map((alt, idx) => (
             <SustainableAltCard key={idx} alt={alt} />
           ))}
         </div>
 
         {/* Community Action Directive */}
-        <div className="p-4 rounded-xl bg-teal-900 text-white flex items-start gap-3 text-xs">
+        <div lang={enAttr} className="p-4 rounded-xl bg-teal-900 text-white flex items-start gap-3 text-xs">
           <span className="text-xl" aria-hidden="true">📢</span>
           <div>
             <strong className="font-bold text-teal-200 uppercase tracking-wider block mb-1">

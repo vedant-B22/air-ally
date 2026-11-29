@@ -19,6 +19,7 @@ interface HousingSectionProps {
     exerciseHabits: string;
     hasPurifier: string;
   };
+  optionsLang?: string;
 }
 
 export const HousingSection: React.FC<HousingSectionProps> = ({
@@ -33,6 +34,7 @@ export const HousingSection: React.FC<HousingSectionProps> = ({
   onExerciseChange,
   onPurifierChange,
   labels,
+  optionsLang,
 }) => {
   return (
     <>
@@ -46,6 +48,7 @@ export const HousingSection: React.FC<HousingSectionProps> = ({
           </label>
           <select
             id="home-type-select"
+            lang={optionsLang}
             value={homeType}
             onChange={(e) => onHomeTypeChange(e.target.value as HomeType)}
             className="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-xs font-medium focus:ring-2 focus:ring-teal-500 focus:outline-none min-h-[44px]"
@@ -64,6 +67,7 @@ export const HousingSection: React.FC<HousingSectionProps> = ({
           </label>
           <select
             id="cooking-fuel-select"
+            lang={optionsLang}
             value={cookingFuel}
             onChange={(e) => onCookingFuelChange(e.target.value as CookingFuel)}
             className="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-xs font-medium focus:ring-2 focus:ring-teal-500 focus:outline-none min-h-[44px]"
@@ -83,6 +87,7 @@ export const HousingSection: React.FC<HousingSectionProps> = ({
           </label>
           <select
             id="budget-tier-select"
+            lang={optionsLang}
             value={budget}
             onChange={(e) => onBudgetChange(e.target.value as BudgetTier)}
             className="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-xs font-medium focus:ring-2 focus:ring-teal-500 focus:outline-none min-h-[44px]"
@@ -104,6 +109,7 @@ export const HousingSection: React.FC<HousingSectionProps> = ({
           </label>
           <select
             id="exercise-habits-select"
+            lang={optionsLang}
             value={exerciseHabits}
             onChange={(e) => onExerciseChange(e.target.value as ExerciseHabit)}
             className="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-xs font-medium focus:ring-2 focus:ring-teal-500 focus:outline-none min-h-[44px]"

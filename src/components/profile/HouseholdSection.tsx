@@ -5,6 +5,7 @@ interface HouseholdSectionProps {
   household: LifestyleProfile["household"];
   onToggle: (key: keyof LifestyleProfile["household"]) => void;
   title: string;
+  optionsLang?: string;
 }
 
 const HOUSEHOLD_MEMBERS: Array<{
@@ -22,13 +23,14 @@ export const HouseholdSection: React.FC<HouseholdSectionProps> = ({
   household,
   onToggle,
   title,
+  optionsLang,
 }) => {
   return (
     <fieldset className="flex flex-col gap-2">
       <legend className="text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
         {title}
       </legend>
-      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 mt-1">
+      <div lang={optionsLang} className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 mt-1">
         {HOUSEHOLD_MEMBERS.map(({ key, label }) => {
           const isChecked = household[key];
           return (

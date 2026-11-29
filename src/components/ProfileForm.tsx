@@ -21,6 +21,7 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({
   currentLang,
 }) => {
   const t = translations[currentLang];
+  const optionsLang = currentLang === "hi" ? "en" : undefined;
 
   const handleHouseholdToggle = (key: keyof LifestyleProfile["household"]) => {
     onChange({
@@ -58,6 +59,7 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({
         household={profile.household}
         onToggle={handleHouseholdToggle}
         title={t.householdMembers}
+        optionsLang={optionsLang}
       />
 
       {/* 2. Commute & Work Mode */}
@@ -68,6 +70,7 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({
         onWorkStyleChange={(style) => onChange({ ...profile, workStyle: style })}
         commuteLabel={t.commuteMode}
         workStyleLabel={t.workStyle}
+        optionsLang={optionsLang}
       />
 
       {/* 3. Home Infrastructure & Budget */}
@@ -89,6 +92,7 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({
           exerciseHabits: t.exerciseHabits,
           hasPurifier: t.hasPurifier,
         }}
+        optionsLang={optionsLang}
       />
 
       {/* Submit Action */}

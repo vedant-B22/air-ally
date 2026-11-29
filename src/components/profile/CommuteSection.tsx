@@ -8,6 +8,7 @@ interface CommuteSectionProps {
   onWorkStyleChange: (style: WorkStyle) => void;
   commuteLabel: string;
   workStyleLabel: string;
+  optionsLang?: string;
 }
 
 export const CommuteSection: React.FC<CommuteSectionProps> = ({
@@ -17,6 +18,7 @@ export const CommuteSection: React.FC<CommuteSectionProps> = ({
   onWorkStyleChange,
   commuteLabel,
   workStyleLabel,
+  optionsLang,
 }) => {
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -29,6 +31,7 @@ export const CommuteSection: React.FC<CommuteSectionProps> = ({
         </label>
         <select
           id="commute-mode-select"
+          lang={optionsLang}
           value={commuteMode}
           onChange={(e) => onCommuteChange(e.target.value as CommuteMode)}
           className="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-xs font-medium focus:ring-2 focus:ring-teal-500 focus:outline-none min-h-[44px]"
@@ -51,6 +54,7 @@ export const CommuteSection: React.FC<CommuteSectionProps> = ({
         </label>
         <select
           id="work-style-select"
+          lang={optionsLang}
           value={workStyle}
           onChange={(e) => onWorkStyleChange(e.target.value as WorkStyle)}
           className="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-xs font-medium focus:ring-2 focus:ring-teal-500 focus:outline-none min-h-[44px]"
