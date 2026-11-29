@@ -41,4 +41,16 @@ describe("InMemoryRateLimiter", () => {
     expect(tightLimiter.isAllowed("3.3.3.3").allowed).toBe(true);
     tightLimiter.reset();
   });
+
+  it("evicts oldest entry when capacity is full without resetting other active keys", () => {
+    const tightLimiter = new InMemoryRateLimiter(60_000, 1, 2);
+    expect(tightLimiter.isAllowed("1.1.1.1").allowed).toBe(true); // oldest
+    expect(tightLimiter.isAllowed("2.2.2.2").allowed).toBe(true); // second
+    expect(tightLimiter.isAllowed("2.2.2.2").allowed).toBe(false); // blocked
+
+    // New IP evicts 1.1.1.1 (oldest), keeping 2.2.2.2's rate-limit state intact
+    expect(tightLimiter.isAllowed("3.3.3.3").allowed).toBe(true);
+    expect(tightLimiter.isAllowed("2.2.2.2").allowed).toBe(false);
+    tightLimiter.reset();
+  });
 });

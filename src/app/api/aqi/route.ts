@@ -2,20 +2,11 @@ import { NextRequest, NextResponse } from "next/server";
 import { CoordinatesSchema } from "@/lib/validation/schemas";
 import { getEnvironmentData } from "@/lib/aqi/client";
 import { publicApiRateLimiter } from "@/lib/security/rateLimiter";
+import { checkRateLimit } from "@/lib/security/http";
 
 export async function GET(req: NextRequest) {
-  // Rate limiting check
-  const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "127.0.0.1";
-  const rateLimit = publicApiRateLimiter.isAllowed(ip);
-  if (!rateLimit.allowed) {
-    return NextResponse.json(
-      { error: "Rate limit exceeded. Please wait a moment." },
-      {
-        status: 429,
-        headers: { "Retry-After": String(rateLimit.retryAfterSeconds ?? 10) },
-      }
-    );
-  }
+  const rateLimitRes = checkRateLimit(req, publicApiRateLimiter);
+  if (rateLimitRes) return rateLimitRes;
 
   const { searchParams } = new URL(req.url);
   const latStr = searchParams.get("lat");

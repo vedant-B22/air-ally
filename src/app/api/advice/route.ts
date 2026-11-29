@@ -3,41 +3,21 @@ import { AdviceRequestSchema } from "@/lib/validation/schemas";
 import { runDecisionEngine } from "@/lib/engine/decisionEngine";
 import { generateCleanAirPlan } from "@/lib/gemini/service";
 import { aiRateLimiter } from "@/lib/security/rateLimiter";
+import { checkRateLimit, readJsonBodyWithLimit } from "@/lib/security/http";
 import { CurrentEnvironmentData } from "@/types";
 
 export async function POST(req: NextRequest) {
-  // Check payload size
-  const contentLength = parseInt(req.headers.get("content-length") || "0", 10);
-  if (contentLength > 64 * 1024) {
-    return NextResponse.json({ error: "Payload too large. Maximum size is 64KB." }, { status: 413 });
-  }
+  const rateLimitRes = checkRateLimit(
+    req,
+    aiRateLimiter,
+    "Rate limit exceeded for plan generation. Please wait a moment."
+  );
+  if (rateLimitRes) return rateLimitRes;
 
-  // Check content type if present
-  const contentType = req.headers.get("content-type");
-  if (contentType && !contentType.includes("application/json")) {
-    return NextResponse.json({ error: "Content-Type must be application/json" }, { status: 415 });
-  }
+  const bodyResult = await readJsonBodyWithLimit(req, 64 * 1024);
+  if (!bodyResult.ok) return bodyResult.response;
 
-  const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "127.0.0.1";
-  const rateLimit = aiRateLimiter.isAllowed(ip);
-  if (!rateLimit.allowed) {
-    return NextResponse.json(
-      { error: "Rate limit exceeded for plan generation. Please wait a moment." },
-      {
-        status: 429,
-        headers: { "Retry-After": String(rateLimit.retryAfterSeconds ?? 10) },
-      }
-    );
-  }
-
-  let body;
-  try {
-    body = await req.json();
-  } catch {
-    return NextResponse.json({ error: "Invalid JSON in request body" }, { status: 400 });
-  }
-
-  const parsed = AdviceRequestSchema.safeParse(body);
+  const parsed = AdviceRequestSchema.safeParse(bodyResult.data);
   if (!parsed.success) {
     return NextResponse.json(
       { error: "Invalid profile or environmental data", details: parsed.error.issues },

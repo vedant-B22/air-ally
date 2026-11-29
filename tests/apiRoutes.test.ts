@@ -425,6 +425,21 @@ describe("API Routes", () => {
       expect(res.status).toBe(415);
     });
 
+    it("returns 413 when payload exceeds limit even if Content-Length is spoofed as 0", async () => {
+      const oversizedBody = JSON.stringify({ message: "x".repeat(33 * 1024) });
+      const req = createNextRequest("/api/chat", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Content-Length": "0",
+        },
+        body: oversizedBody,
+      });
+
+      const res = await chatHandler(req);
+      expect(res.status).toBe(413);
+    });
+
     it("returns 413 when payload exceeds limit", async () => {
       const req = createNextRequest("/api/chat", {
         method: "POST",

@@ -2,19 +2,11 @@ import { NextRequest, NextResponse } from "next/server";
 import { GeocodeQuerySchema } from "@/lib/validation/schemas";
 import { searchLocations } from "@/lib/aqi/geocoding";
 import { publicApiRateLimiter } from "@/lib/security/rateLimiter";
+import { checkRateLimit } from "@/lib/security/http";
 
 export async function GET(req: NextRequest) {
-  const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "127.0.0.1";
-  const rateLimit = publicApiRateLimiter.isAllowed(ip);
-  if (!rateLimit.allowed) {
-    return NextResponse.json(
-      { error: "Rate limit exceeded. Please wait a moment." },
-      {
-        status: 429,
-        headers: { "Retry-After": String(rateLimit.retryAfterSeconds ?? 10) },
-      }
-    );
-  }
+  const rateLimitRes = checkRateLimit(req, publicApiRateLimiter);
+  if (rateLimitRes) return rateLimitRes;
 
   const { searchParams } = new URL(req.url);
   const q = searchParams.get("q") || "";

@@ -23,14 +23,20 @@ export class InMemoryRateLimiter {
     const now = Date.now();
     const windowStart = now - this.windowMs;
 
-    // Prune stale records if capacity exceeded
-    if (this.records.size > this.maxEntries) {
+    // Evict expired entries first, then oldest-inserted entries if capacity is still full
+    if (!this.records.has(ip) && this.records.size >= this.maxEntries) {
       this.records.forEach((rec, key) => {
         const lastTs = rec.timestamps[rec.timestamps.length - 1];
         if (lastTs === undefined || lastTs < windowStart) {
           this.records.delete(key);
         }
       });
+
+      while (this.records.size >= this.maxEntries) {
+        const oldestKey = this.records.keys().next().value;
+        if (oldestKey === undefined) break;
+        this.records.delete(oldestKey);
+      }
     }
 
     let record = this.records.get(ip);
