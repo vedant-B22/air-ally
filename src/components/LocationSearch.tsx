@@ -20,6 +20,7 @@ export const LocationSearch: React.FC<LocationSearchProps> = ({
   const [results, setResults] = useState<GeocodedLocation[]>([]);
   const [isOpen, setIsOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(-1);
   const [geoStatus, setGeoStatus] = useState<string | null>(null);
 
   const containerRef = useRef<HTMLDivElement>(null);
@@ -40,6 +41,7 @@ export const LocationSearch: React.FC<LocationSearchProps> = ({
   useEffect(() => {
     if (query.trim().length < 2) {
       setResults([]);
+      setActiveIndex(-1);
       setIsLoading(false);
       return;
     }
@@ -59,6 +61,7 @@ export const LocationSearch: React.FC<LocationSearchProps> = ({
         if (res.ok) {
           const data = await res.json();
           setResults(data.locations || []);
+          setActiveIndex(-1);
           setIsOpen(true);
         }
       } catch (err) {
@@ -72,6 +75,54 @@ export const LocationSearch: React.FC<LocationSearchProps> = ({
 
     return () => clearTimeout(timer);
   }, [query]);
+
+  const selectLocationItem = (item: GeocodedLocation) => {
+    onSelectLocation({
+      name: item.name,
+      lat: item.latitude,
+      lon: item.longitude,
+      country: item.country,
+    });
+    setQuery("");
+    setIsOpen(false);
+    setActiveIndex(-1);
+  };
+
+  const handleInputKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    const len = results.length;
+    if (e.key === "Escape") {
+      if (isOpen) {
+        e.preventDefault();
+        setIsOpen(false);
+        setActiveIndex(-1);
+      }
+      return;
+    }
+    if (!isOpen || !len) {
+      if (e.key === "ArrowDown" && len) {
+        e.preventDefault();
+        setIsOpen(true);
+        setActiveIndex(0);
+      }
+      return;
+    }
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      setActiveIndex((p) => (p + 1) % len);
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      setActiveIndex((p) => (p <= 0 ? len - 1 : p - 1));
+    } else if (e.key === "Home") {
+      e.preventDefault();
+      setActiveIndex(0);
+    } else if (e.key === "End") {
+      e.preventDefault();
+      setActiveIndex(len - 1);
+    } else if (e.key === "Enter" && activeIndex >= 0 && results[activeIndex]) {
+      e.preventDefault();
+      selectLocationItem(results[activeIndex]);
+    }
+  };
 
   // Geolocation handler with graceful permission denial
   const handleUseMyLocation = () => {
@@ -119,20 +170,26 @@ export const LocationSearch: React.FC<LocationSearchProps> = ({
               id="city-search"
               type="text"
               role="combobox"
-              aria-expanded={isOpen}
+              aria-expanded={isOpen && results.length > 0}
               aria-autocomplete="list"
               aria-controls="city-search-results"
+              aria-activedescendant={
+                isOpen && activeIndex >= 0 && results[activeIndex]
+                  ? `city-option-${activeIndex}`
+                  : undefined
+              }
               value={query}
               onChange={(e) => {
                 setQuery(e.target.value);
                 setIsOpen(true);
               }}
+              onKeyDown={handleInputKeyDown}
               placeholder={`${t.citySearchPlaceholder} (Current: ${currentCity})`}
               className="w-full pl-10 pr-10 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 shadow-xs"
             />
             {isLoading && (
               <span
-                className="absolute inset-y-0 right-0 pr-3 flex items-center text-xs text-slate-400"
+                className="absolute inset-y-0 right-0 pr-3 flex items-center text-xs text-slate-600 dark:text-slate-300"
                 aria-hidden="true"
               >
                 ⏳
@@ -145,32 +202,33 @@ export const LocationSearch: React.FC<LocationSearchProps> = ({
             <ul
               id="city-search-results"
               role="listbox"
+              aria-label="City search results"
               className="absolute z-50 mt-1 w-full rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-lg max-h-60 overflow-auto py-1 text-sm focus:outline-none"
             >
-              {results.map((item) => (
-                <li
-                  key={item.id}
-                  role="option"
-                  aria-selected={false}
-                  onClick={() => {
-                    onSelectLocation({
-                      name: item.name,
-                      lat: item.latitude,
-                      lon: item.longitude,
-                      country: item.country,
-                    });
-                    setQuery("");
-                    setIsOpen(false);
-                  }}
-                  className="px-4 py-2.5 hover:bg-teal-50 dark:hover:bg-slate-700 cursor-pointer flex items-center justify-between transition-colors text-slate-800 dark:text-slate-100"
-                >
-                  <span className="font-medium">{item.name}</span>
-                  <span className="text-xs text-slate-600 dark:text-slate-300">
-                    {item.admin1 ? `${item.admin1}, ` : ""}
-                    {item.country}
-                  </span>
-                </li>
-              ))}
+              {results.map((item, index) => {
+                const isSelected = index === activeIndex;
+                return (
+                  <li
+                    key={item.id}
+                    id={`city-option-${index}`}
+                    role="option"
+                    aria-selected={isSelected}
+                    onMouseEnter={() => setActiveIndex(index)}
+                    onClick={() => selectLocationItem(item)}
+                    className={`px-4 py-2.5 cursor-pointer flex items-center justify-between transition-colors text-slate-800 dark:text-slate-100 ${
+                      isSelected
+                        ? "bg-teal-50 dark:bg-slate-700"
+                        : "hover:bg-teal-50 dark:hover:bg-slate-700"
+                    }`}
+                  >
+                    <span className="font-medium">{item.name}</span>
+                    <span className="text-xs text-slate-600 dark:text-slate-300">
+                      {item.admin1 ? `${item.admin1}, ` : ""}
+                      {item.country}
+                    </span>
+                  </li>
+                );
+              })}
             </ul>
           )}
         </div>

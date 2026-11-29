@@ -1,6 +1,6 @@
 import React from "react";
-import { describe, it, expect, vi } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { describe, it, expect, vi, afterEach } from "vitest";
+import { render, screen, fireEvent, act } from "@testing-library/react";
 import { ProfileForm } from "@/components/ProfileForm";
 import { ExposureScoreMeter } from "@/components/ExposureScoreMeter";
 import { LocationSearch } from "@/components/LocationSearch";
@@ -116,5 +116,98 @@ describe("Component Interactions", () => {
 
     // Now table should be visible
     expect(screen.getByRole("table")).toBeInTheDocument();
+  });
+
+  describe("LocationSearch ARIA combobox keyboard navigation", () => {
+    afterEach(() => {
+      vi.useRealTimers();
+      vi.restoreAllMocks();
+    });
+
+    const mockLocations = [
+      { id: 1, name: "Pune", latitude: 18.52, longitude: 73.85, country: "India", admin1: "Maharashtra" },
+      { id: 2, name: "Patna", latitude: 25.59, longitude: 85.13, country: "India", admin1: "Bihar" },
+      { id: 3, name: "Panaji", latitude: 15.49, longitude: 73.82, country: "India", admin1: "Goa" },
+    ];
+
+    async function setupOpenCombobox(onSelect = vi.fn()) {
+      vi.useFakeTimers();
+      vi.spyOn(global, "fetch").mockResolvedValue({
+        ok: true,
+        json: async () => ({ locations: mockLocations }),
+      } as Response);
+
+      render(
+        <LocationSearch
+          currentCity="Delhi"
+          onSelectLocation={onSelect}
+          currentLang="en"
+        />
+      );
+
+      const input = screen.getByRole("combobox");
+      fireEvent.change(input, { target: { value: "Pa" } });
+
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(300);
+      });
+
+      return { input, onSelect };
+    }
+
+    it("navigates options with ArrowDown, ArrowUp, Home, End and selects with Enter", async () => {
+      const { input, onSelect } = await setupOpenCombobox();
+
+      expect(input).toHaveAttribute("aria-expanded", "true");
+      const options = screen.getAllByRole("option");
+      expect(options).toHaveLength(3);
+
+      // ArrowDown -> index 0
+      fireEvent.keyDown(input, { key: "ArrowDown" });
+      expect(input).toHaveAttribute("aria-activedescendant", "city-option-0");
+      expect(options[0]).toHaveAttribute("aria-selected", "true");
+
+      // ArrowDown -> index 1
+      fireEvent.keyDown(input, { key: "ArrowDown" });
+      expect(input).toHaveAttribute("aria-activedescendant", "city-option-1");
+      expect(options[1]).toHaveAttribute("aria-selected", "true");
+
+      // End -> index 2
+      fireEvent.keyDown(input, { key: "End" });
+      expect(input).toHaveAttribute("aria-activedescendant", "city-option-2");
+      expect(options[2]).toHaveAttribute("aria-selected", "true");
+
+      // ArrowUp -> index 1
+      fireEvent.keyDown(input, { key: "ArrowUp" });
+      expect(input).toHaveAttribute("aria-activedescendant", "city-option-1");
+
+      // Home -> index 0
+      fireEvent.keyDown(input, { key: "Home" });
+      expect(input).toHaveAttribute("aria-activedescendant", "city-option-0");
+
+      // Enter -> selects Pune
+      fireEvent.keyDown(input, { key: "Enter" });
+      expect(onSelect).toHaveBeenCalledWith({
+        name: "Pune",
+        lat: 18.52,
+        lon: 73.85,
+        country: "India",
+      });
+      expect(input).toHaveAttribute("aria-expanded", "false");
+    });
+
+    it("wraps ArrowUp from first option to last and closes with Escape", async () => {
+      const { input, onSelect } = await setupOpenCombobox();
+
+      // ArrowUp from -1 wraps to last (index 2)
+      fireEvent.keyDown(input, { key: "ArrowUp" });
+      expect(input).toHaveAttribute("aria-activedescendant", "city-option-2");
+
+      // Escape closes listbox without selecting
+      fireEvent.keyDown(input, { key: "Escape" });
+      expect(input).toHaveAttribute("aria-expanded", "false");
+      expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
+      expect(onSelect).not.toHaveBeenCalled();
+    });
   });
 });
