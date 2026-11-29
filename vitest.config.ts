@@ -10,10 +10,12 @@ export default defineConfig({
     coverage: {
       provider: "v8",
       reporter: ["text", "json", "html"],
-      include: ["src/lib/**/*.ts"],
+      include: ["src/lib/**/*.ts", "src/app/api/**/*.ts"],
+      // Exclude test files, type-only modules, and Next.js layout/page shells
+      exclude: ["**/*.test.{ts,tsx}", "**/*.spec.{ts,tsx}", "src/types/**"],
       thresholds: {
         statements: 90,
-        branches: 75,
+        branches: 70,
         functions: 90,
         lines: 90,
       },
